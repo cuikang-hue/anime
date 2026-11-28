@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="ko" data-style="toon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TAPE C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>NOIR TAPE C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=VT323&family=DotGothic16&family=Bebas+Neue&family=Black+Han+Sans&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,600&family=Cormorant+SC:wght@500;600&family=Special+Elite&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 80년대 휴대용 카세트 플레이어 — 검정과 짙은 회색, 은색 각인, 포인트는 초록 사선 하나와 빨간 로고 하나
+   IDEA: 접으면 플레이어 앞판(창 너머 카세트), 펴면 왼쪽은 테이프 선반, 오른쪽은 데크 안에 꽉 차게 들어간 카세트
+   PICTURE: 앨범 아트로 라벨을 입힌 카세트들 — 아트 라벨, 색종이 라벨, 흰 셸, 색 셸, 무늬 라벨 5가지
+   COLOUR and TYPE: #0b0b0c / #1d1d20 / #2b2b2f 금속, 은색 #c9c9cc, 초록 #2e6b55, 빨강 #c8372d; Barlow Condensed 각인 + 라벨용 Bebas·손글씨·타자기
+   LAYOUT: 질감은 시작 때 캔버스로 만들어 패턴으로 씀(폰에서 가볍게), 펼침 경계는 화면 정가운데 */
+:root{--ink:#e9e7e2;--dim:#8d8b87;--silver:#c9c9cc;--green:#2e6b55;--red:#c8372d;
+ --sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0b0b0c}
+body{color:var(--ink);font:15px/1.45 "Noto Sans KR",-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #6fb79a;outline-offset:2px}
+.view{position:fixed;inset:0}
+body[data-mode=cover] #openView,body[data-mode=open] #coverView{display:none}
+.metal{background:var(--tx-brushed),linear-gradient(170deg,#2e2e32,#1f1f22 45%,#18181a);background-size:640px 100%,auto}
+.plastic{background:var(--tx-grain),linear-gradient(#141416,#0b0b0c);background-size:160px,auto}
+.icon{width:20px;height:20px;fill:currentColor}
+
+/* ───────── 접은 화면: 세로형 플레이어 앞판 ───────── */
+#coverView{display:flex;flex-direction:column;gap:12px;background:#0b0b0c;--padv:calc(max(var(--sa-t),var(--sa-b)) + 16px);padding:calc(var(--padv) - 2px) calc(var(--sa-r) + 2px) calc(var(--padv) + 8px) calc(var(--sa-l) + 26px)}
+#coverView::after{display:none}
+#coverView::before{display:none}
+.cv-top{display:none!important}
+#coverView .rbody{display:none!important}
+.vctr{position:absolute;left:5%;width:25%;top:1.5%;height:48px;display:grid;place-items:center;border-radius:10px;background:#050505;
+ box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px #8a7350,inset 0 0 0 4px #000,inset 0 6px 14px #000c}
+.ctr.flip{background:none;box-shadow:none;gap:2px;padding:0}
+.ctr.flip span{position:relative;width:clamp(13px,4.1vw,19px);height:30px;font-size:23px;border-radius:3px;overflow:hidden;
+ background:linear-gradient(#1b1a17 0 49%,#0b0a09 51% 100%);box-shadow:0 2px 3px #000,inset 0 1px 0 #ffffff14}
+.ctr.flip span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:#000;box-shadow:0 1px 0 #ffffff12}
+.ctr.flip span{color:#f6f5f1;text-shadow:none;font:600 24px/1 "Barlow Condensed",sans-serif;background:linear-gradient(#2a2a2a 0 49%,#161616 51% 100%)}
+.ctr.flip span::after{background:#000;height:2px;margin-top:-1px}
+.ctr.flip span.go{animation:flip .32s ease-out}
+@keyframes flip{0%{transform:perspective(60px) rotateX(-70deg);filter:brightness(.6)}100%{transform:none}}
+.ctr.flip i{width:4px}
+.cv-top{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:6px 6px 0}
+.ctrbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cv-top .fnsw{height:100%;margin:0}.cv-top .fnsw button{height:46px;font-size:11px}
+.cv-stage{flex:1;min-height:0;position:relative;z-index:1;display:flex}
+.cv-stage>*{flex:1;min-height:0}
+#coverView[data-fn=tape] .rbody,#coverView[data-fn=radio] .cv-win{display:none}
+/* 빈티지 라디오 본체: 검은 베이클라이트 + 황동 테 + 천 그릴 */
+.rbody{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:24px;position:relative;
+ background:radial-gradient(120% 70% at 30% 0,#2c2a27,#121110 60%),#121110;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 4px #8a7350,inset 0 0 0 5px #3a2f1e,inset 0 2px 0 6px #ffffff10,0 10px 24px #000c}
+.rbody::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:var(--tx-grain);background-size:160px;opacity:.35;mix-blend-mode:overlay}
+.grille{flex:1;min-height:110px;border-radius:16px;position:relative;display:grid;place-items:center;overflow:hidden;
+ background:linear-gradient(#141516,#0a0b0b);box-shadow:inset 0 0 0 3px #000,inset 0 0 0 5px #8a7350,inset 0 0 0 7px #000,inset 0 8px 24px #000c}
+#lvl{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);border-radius:10px}
+.eye{width:64px;height:64px;border-radius:50%;position:relative;background:radial-gradient(circle,#0b120d 0 30%,#000 70%);box-shadow:0 0 0 4px #1a1a1a,0 0 0 6px #b99a5e,0 0 0 7px #000,0 6px 14px #000}
+.eye i{position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from calc(180deg - var(--eye,150deg)/2),#0000 0 var(--eye,150deg),#56ff8e calc(var(--eye,150deg) + 1deg),#1f9e4c 75%,#56ff8e);
+ -webkit-mask:radial-gradient(circle,#0000 0 32%,#000 34%);mask:radial-gradient(circle,#0000 0 32%,#000 34%);opacity:.25;filter:drop-shadow(0 0 6px #56ff8e);transition:opacity .4s}
+body.radio-on .eye i{opacity:.95}
+.rbody .dial{height:clamp(120px,18vh,160px)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+.presets{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.preset{flex:none;min-width:66px;height:44px;padding:0 12px;border-radius:4px 4px 7px 7px;font:700 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;color:#2a2116;
+ background:linear-gradient(#f6efdc,#d6cbb0 80%,#b5a888);box-shadow:inset 0 1px 0 #fff,0 4px 0 #6d6148,0 5px 6px #000a}
+.preset[aria-pressed=true]{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff8,0 1px 0 #6d6148;background:linear-gradient(#e2d6b6,#c3b48f)}
+.preset[aria-pressed=true]::before{content:"● ";color:#c8372d}
+.cv-main{flex:1;min-height:0;display:grid;grid-template-columns:31% minmax(0,1fr);gap:12px;position:relative;z-index:1}
+.cv-left{display:flex;flex-direction:column;gap:12px;min-height:0}
+.ctrwrap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:10px;background:#0c0c0d;box-shadow:inset 0 2px 6px #000,0 1px 0 #ffffff12}
+.ctr{display:flex;gap:2px;padding:3px;background:#030303;border-radius:4px;box-shadow:inset 0 1px 3px #000,0 0 0 1px #3a3a3f}
+.ctr span{width:16px;height:26px;display:grid;place-items:center;font:26px/1 "VT323",monospace;color:#ffc94a;text-shadow:0 0 6px #ffb02e99;border-radius:2px;background:#050504;box-shadow:inset 0 0 6px #000}
+.ctr i{width:3px}
+.cl{display:flex;align-items:center;gap:6px;font:600 8.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.22em;color:#8f8f95}
+.led{width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a1d16,#1d0705);box-shadow:0 0 0 1px #000}
+body.lit .led{background:radial-gradient(circle at 35% 30%,#ffd2b8,#ff4a28 45%,#a3200c);box-shadow:0 0 8px #ff5a3a,0 0 0 1px #000}
+.slip{position:relative;padding:10px 10px 12px;border-radius:3px;background:var(--tx-paper),#ebe3cf;background-size:300px;background-blend-mode:multiply;box-shadow:0 0 0 1px #000,0 2px 4px #000a;transform:rotate(-.6deg)}
+.slip::after{content:"";position:absolute;inset:-4px;border-radius:5px;background:linear-gradient(135deg,#ffffff38,#fff0 40%,#ffffff12 60%,#fff0);box-shadow:inset 0 0 0 1px #ffffff2a}
+.slip b{display:block;font:20px/1.05 "Nanum Pen Script",cursive;color:#1c1a16;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.slip span{display:block;margin-top:4px;font:10.5px/1.25 "Special Elite",monospace;color:#4a443a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-logo{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:4px;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden}
+.cv-logo .rec{font:300 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.34em;color:var(--red)}
+.cv-logo .big{font:italic 700 clamp(40px,7vh,58px)/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;color:#d9d9dd;text-shadow:0 -1px 0 #000,0 1px 0 #ffffff22}
+.vdialbox{flex:1;min-height:0;border-radius:10px;padding:4px;background:linear-gradient(160deg,#6e6e74,#e9e9ec 20%,#3c3c40 50%,#c4c4c8 80%,#55555a);box-shadow:0 0 0 1px #000,0 6px 14px #000a}
+.vdial{position:relative;height:100%;border-radius:7px;overflow:hidden;touch-action:none;cursor:ns-resize;
+ background:var(--tx-paper),radial-gradient(140% 120% at 50% 50%,#f3d79a,#d6a453 70%,#a7742d);background-size:300px,auto;background-blend-mode:multiply;box-shadow:inset 0 3px 12px #0008}
+.vdial::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 50%,#fff7d6,#0000 70%);opacity:0;transition:opacity .5s;pointer-events:none;mix-blend-mode:screen}
+body.radio-on .vdial::before{opacity:.55}
+.vdial svg{position:absolute;inset:0;width:100%;height:100%}
+.vdial .glass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#ffffff50 0 14%,#fff0 15% 60%,#ffffff12 61%),var(--tx-scratch);background-size:auto,300px}
+.vneedle{position:absolute;left:5px;right:5px;top:0;height:3px;margin-top:-1.5px;border-radius:2px;background:linear-gradient(90deg,#ff5a3a,#b8200c);box-shadow:0 2px 4px #0007;pointer-events:none;will-change:transform}
+.vtune{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bandkey{flex:1;height:44px;border-radius:6px;font:600 10px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;white-space:nowrap;color:#ffcf7a;background:linear-gradient(#2e2e32,#151517);box-shadow:inset 0 1px 0 #55555c,0 3px 0 #000;position:relative;overflow:hidden;padding-bottom:5px}
+.bandkey::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(#000,#cfcfd4 20%,#fff 40%,#77777d 70%,#28282b)}
+.bandkey:active{transform:translateY(2px)}
+.knob.sm{width:60px;height:60px;flex:none}.knob.sm .cap{inset:7px}.knob.sm .mark{top:9px;height:11px}
+.openbtn{height:48px;border-radius:8px;font:600 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.24em;color:#c9c9cc;background:var(--tx-brushed),linear-gradient(#3a3a3f,#232326);background-size:400px 100%,auto;box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px #000,0 3px 0 #000}
+.openbtn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff14,0 0 0 1px #000}
+.cv-win{position:relative;border-radius:20px;overflow:hidden;background:#050506;box-shadow:0 0 0 1px #000,0 0 0 3px #1a1a1c,0 0 0 4px #3a3a3e,0 1px 0 4px #ffffff16,inset 0 3px 12px #000;cursor:pointer}
+.cv-win .tapebox{position:absolute;inset:0}
+.cvwrap{position:absolute;left:50%;top:50%;transition:opacity .4s;will-change:transform}
+.layers>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform}
+.cv-win.out .cvwrap{opacity:0}
+.wk-glass{position:absolute;inset:0;pointer-events:none;border-radius:20px;
+ background:var(--tx-scratch),
+  linear-gradient(112deg,#ffffff2e 0 9%,#ffffff08 10% 30%,#0000 31% 52%,#ffffff12 53% 57%,#ffffff04 58% 61%,#0000 62%),
+  radial-gradient(120% 60% at 15% 0,#ffffff1c,#0000 55%),
+  linear-gradient(#0000 80%,#ffffff0a);
+ background-size:420px,auto,auto,auto;mix-blend-mode:screen;box-shadow:inset 0 1px 0 #ffffff40,inset 1px 0 0 #ffffff14,inset 0 -1px 0 #ffffff0c}
+/* 덮개 커버: 무광 검정 플라스틱 + 둥근 창(고무 개스킷 + 초록 링) */
+#coverView .cv-win{border-radius:0;overflow:visible;cursor:pointer;background:none;box-shadow:none}
+#coverView .cv-win::before{display:none;content:"";position:absolute;left:0;top:0;width:30%;height:78%;pointer-events:none;
+ background:linear-gradient(160deg,#ffffff0d,#0000 60%);clip-path:polygon(0 0,100% 0,100% 62%,0 86%);box-shadow:none;border-right:1px solid #ffffff10}
+.lidwin{position:absolute;left:39%;right:2.5%;top:1.5%;bottom:8%;border-radius:999px;overflow:hidden;background:#070708;
+ box-shadow:0 0 0 7px #0a0a0b,0 0 0 8px #3a3a3e,0 0 0 9px #000,0 8px 20px #000c,inset 0 8px 20px #000}
+#coverView .lidwin .wk-glass{background:linear-gradient(112deg,#ffffff2a 0 9%,#ffffff08 10% 30%,#0000 31% 52%,#ffffff10 53% 57%,#ffffff04 58% 61%,#0000 62%),radial-gradient(120% 60% at 15% 0,#ffffff1a,#0000 55%);mix-blend-mode:screen}
+.lidwin .wk-glass{border-radius:999px;box-shadow:inset 0 0 0 3px rgba(214,178,104,.55),inset 0 0 0 4px rgba(255,226,160,.25),inset 0 0 0 5px #0a0a0b,inset 0 10px 24px #0006}
+.lid-tri{position:absolute;left:22%;width:56%;bottom:10%;pointer-events:none;opacity:.9;filter:drop-shadow(0 0 1px #000)}
+.lid-led{position:absolute;left:9%;top:5.5%;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a2118,#200806);box-shadow:0 0 0 2px #000,0 1px 0 2px #ffffff14}
+body.lit .lid-led{background:radial-gradient(circle at 35% 30%,#ffd2b8,#ff3b1f 45%,#9e1a08);box-shadow:0 0 0 2px #000,0 0 10px 2px #ff4a28}
+.lid-star{position:absolute;left:5%;top:44%;width:15%;opacity:.95;filter:drop-shadow(0 1px 0 #000)}
+.lid-dots{position:absolute;left:4%;bottom:17%;width:17%;aspect-ratio:1;background:radial-gradient(circle,#c8372d 0 42%,#0000 47%) 0 0/9px 9px;
+ -webkit-mask:linear-gradient(135deg,#000 25%,#0009 55%,#0000 85%);mask:linear-gradient(135deg,#000 25%,#0009 55%,#0000 85%);opacity:.85}
+.vmeter{position:absolute;left:5%;width:25%;top:calc(1.5% + 58px);bottom:8%;border-radius:14px;padding:6px;background:linear-gradient(#141516,#0a0b0b);
+ box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px #8a7350,inset 0 0 0 4px #000,inset 0 8px 20px #000c,0 1px 0 #ffffff12}
+.vmeter canvas{width:100%;height:100%;display:block;border-radius:9px}
+.lid-grip{position:absolute;left:14%;right:14%;bottom:1%;height:4%;border-radius:8px;background:repeating-linear-gradient(90deg,#000 0 3px,#ffffff12 3px 4px,#0000 4px 8px);box-shadow:inset 0 1px 2px #000}
+.cv-keys{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;border-radius:9px;background:#000;box-shadow:0 0 0 1px #3a3a3e,0 1px 0 #ffffff14}
+.key{position:relative;height:clamp(56px,8.5vh,70px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding-bottom:10px;border-radius:4px 4px 6px 6px;overflow:hidden;
+ background:repeating-linear-gradient(90deg,#ffffff07 0 1px,#0000 1px 4px),var(--tx-grain),linear-gradient(#2c2c30,#141416 70%,#0b0b0c);background-size:auto,120px,auto;box-shadow:inset 0 1px 0 #55555c,0 4px 0 #000;transition:transform .08s,box-shadow .08s}
+.key::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(#000,#cfcfd4 15%,#fff 35%,#77777d 60%,#babac0 85%,#28282b)}
+.key .icon{width:16px;height:16px;fill:#e9e9ec;filter:drop-shadow(0 -1px 0 #000)}
+.key small{font:600 8.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;color:#a0a0a6}
+.key.down,.key:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #3a3a3f,0 1px 0 #000}
+.key.play .icon{fill:var(--red)}
+
+/* 창 안쪽의 아주 옅은 입체 음영: 위쪽은 그늘, 아래쪽 가장자리는 살짝 밝게, 테두리는 은은하게 어둡게 */
+.lidwin::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+ box-shadow:inset 0 7px 12px -6px #0008,inset 0 -5px 10px -6px #ffffff26,inset 6px 0 10px -8px #0006,inset -6px 0 10px -8px #0006;
+ background:radial-gradient(130% 100% at 50% 45%,#0000 62%,#0000002e 100%)}
+.lid-grip{display:none!important}
+#coverView .vctr{height:58px;padding:4px;place-items:stretch;container-type:inline-size}
+#coverView .ctr.flip{display:flex;width:100%;height:100%;gap:2px}
+#coverView .ctr.flip span{flex:1;width:auto;height:100%;font-size:min(44px,calc(41cqw - 6px));border-radius:4px;display:grid;place-items:center}
+#coverView .ctr.flip i{flex:none;width:3px}
+#coverView .ctr.flip em{display:block;font-style:normal;transform:scaleY(1.32);transform-origin:50% 52%}
+#coverView .vmeter{top:calc(1.5% + 68px);bottom:3%}
+#coverView .lidwin{bottom:3%}
+/* 커버: 얇은 테두리 대신, 오른쪽·아래 가장자리에 빛이 맺히는 부드러운 반사 음영 (빛은 왼쪽 위에서) */
+#coverView .vctr,#coverView .vmeter{box-shadow:inset 0 6px 14px #000c,inset 0 0 0 1px #000,
+ -1px -1px 0 #000,1.5px 2px 0 -.5px #ffffff40,3px 5px 12px -3px #ffffff1e,6px 10px 18px -6px #0009}
+#coverView .lidwin{box-shadow:0 0 0 7px #0a0a0b,
+ 1.5px 2px 0 7.5px #ffffff3a,4px 6px 14px 6px #ffffff18,-1px -1px 0 7px #000,8px 14px 26px 2px #000a}
+#coverView .lidwin .wk-glass{box-shadow:inset 0 0 0 2px rgba(214,178,104,.35),inset 0 10px 24px #0006}
+#coverView .cv-keys{box-shadow:-1px -1px 0 #000,1.5px 2px 0 -.5px #ffffff3a,3px 5px 12px -3px #ffffff1a,6px 10px 18px -6px #0009}
+
+/* ═════════ 버전 C · 애니메이션 셀 질감 ═════════
+   검은 잉크 외곽선 · 평평한 면 · 크림색 하이라이트 · 날카로운 유리 반사 띠 */
+html[data-style=toon]{--ink:#f1e4c8;--dim:#bfae8c;--cream:#f1e4c8;--line:#0b0b0b}
+html[data-style=toon] body{font-family:"Oswald","Noto Sans KR",sans-serif}
+html[data-style=toon] #coverView{background:#202020}
+html[data-style=toon] #coverView::after{display:block;content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background:
+ linear-gradient(118deg,#0000 0 78%,#ffffff1c 78.2% 79.4%,#0000 79.6% 80.6%,#ffffff12 80.8% 81.4%,#0000 81.6%) top right/100% 18% no-repeat,
+ linear-gradient(60deg,#0000 0 46%,#ffffff26 46.5% 48%,#0000 48.5%) 2% 56%/22px 40px no-repeat,
+ linear-gradient(60deg,#0000 0 46%,#ffffff1a 46.5% 48%,#0000 48.5%) 97% 94%/22px 30px no-repeat}
+/* 상자: 두꺼운 잉크선 + 크림 하이라이트 + 납작한 그림자 */
+html[data-style=toon] #coverView .vctr,html[data-style=toon] #coverView .vmeter{background:#151515;
+ box-shadow:0 0 0 3px var(--line),inset 0 0 0 2px #3a3a3a,inset 2px 2px 0 2px #ffffff14,5px 6px 0 2px #0e0e0e}
+html[data-style=toon] #coverView .lidwin{box-shadow:0 0 0 4px var(--line),0 0 0 9px #2e2e2e,0 0 0 12px var(--line),7px 9px 0 12px #111}
+html[data-style=toon] #coverView .lidwin .wk-glass,html[data-style=toon] .bigwrap::after{box-shadow:inset 0 0 0 3px var(--line);
+ background:linear-gradient(122deg,#0000 0 30%,#ffffff40 30.3% 33%,#0000 33.3% 36%,#ffffff26 36.3% 37.5%,#0000 37.8% 70%,#ffffff22 70.3% 72%,#0000 72.3%);mix-blend-mode:normal}
+html[data-style=toon] .lidwin::before{box-shadow:none;background:none}
+html[data-style=toon] .layers>svg:first-of-type{filter:url(#cel)}
+html[data-style=toon] .tile svg{filter:url(#cel) drop-shadow(5px 6px 0 #0e0e0e)}
+html[data-style=toon] .bigwrap::after{content:"";position:absolute;inset:4% 3%;border-radius:14px;pointer-events:none;z-index:3;box-shadow:none}
+html[data-style=toon] .bigwrap .shd{box-shadow:10px 12px 0 #0c0c0c}
+/* 플립 카운터: 크림 숫자, 잉크 외곽 */
+html[data-style=toon] .ctr.flip span{background:#181818;color:var(--cream);box-shadow:0 0 0 2px var(--line),inset 0 2px 0 #ffffff12;border-radius:4px}
+html[data-style=toon] .ctr.flip span::after{height:2px;background:var(--line);box-shadow:none}
+html[data-style=toon] #coverView .ctr.flip em{font-family:"Oswald",sans-serif;font-weight:600}
+/* 키: 평평한 검정 + 크림 띠, 누르면 통통 튐 */
+html[data-style=toon] .key{background:#1b1b1b;box-shadow:0 0 0 3px var(--line),inset 2px 2px 0 #ffffff12,0 6px 0 var(--line);border-radius:8px 8px 10px 10px;
+ transition:transform .14s cubic-bezier(.3,1.8,.5,1),box-shadow .14s}
+html[data-style=toon] .key::after{height:10px;background:linear-gradient(var(--line) 0 2px,var(--cream) 2px 70%,#bba57e 70%)}
+html[data-style=toon] .key small{font:600 12px/1 "Oswald",sans-serif;letter-spacing:.12em;color:var(--cream)}
+html[data-style=toon] .key .icon{fill:var(--cream);filter:none}
+html[data-style=toon] .key.play .icon{fill:#ff3d1f}
+html[data-style=toon] .key:active,html[data-style=toon] .key.down{transform:translateY(5px) scaleY(.96);box-shadow:0 0 0 3px var(--line),inset 2px 2px 0 #ffffff08,0 1px 0 var(--line)}
+html[data-style=toon] .cv-keys{background:#121212;border-radius:12px;padding:6px;gap:6px;box-shadow:0 0 0 3px var(--line),6px 8px 0 #0e0e0e}
+/* 펼친 화면 */
+html[data-style=toon] .shelfSide,html[data-style=toon] .sheet{background:#1e1e1e!important}
+html[data-style=toon] .shelfSide h1,html[data-style=toon] .sh-head h1{font:700 26px/1 "Oswald",sans-serif;letter-spacing:.22em;color:var(--cream)}
+html[data-style=toon] .sticker{background:var(--cream);color:#1a1a1a;box-shadow:0 0 0 3px var(--line),4px 5px 0 #0e0e0e;font-family:"Oswald","Noto Sans KR",sans-serif;font-weight:500}
+html[data-style=toon] .svc,html[data-style=toon] .cats button{background:#1b1b1b;color:var(--cream);box-shadow:0 0 0 2.5px var(--line),inset 2px 2px 0 #ffffff10,4px 5px 0 #0e0e0e;font-family:"Oswald",sans-serif}
+html[data-style=toon] .cats button[aria-pressed=true]{color:#1a1a1a;background:var(--cream)}
+html[data-style=toon] .svc.on{color:#1a1a1a;background:var(--cream)}html[data-style=toon] .svc.on i{background:#ff3d1f;box-shadow:none}
+html[data-style=toon] .tile b{font-family:"Oswald","Noto Sans KR",sans-serif;font-weight:600;color:var(--cream)}
+html[data-style=toon] .tile span{color:var(--dim)}
+html[data-style=toon] .np{background:#151515;box-shadow:0 0 0 3px var(--line),5px 6px 0 #0e0e0e}
+html[data-style=toon] .lcd{background:#0d0d0d;box-shadow:0 0 0 2.5px var(--line),inset 0 0 0 2px #2c2c2c;color:var(--cream);text-shadow:none;font-family:"Oswald","Noto Sans KR",sans-serif}
+html[data-style=toon] .np .tm{color:var(--cream)}
+html[data-style=toon] .deckSide{background:#222}
+html[data-style=toon] .deckSide::before{box-shadow:inset 0 0 0 4px var(--line),inset 0 0 0 9px #2d2d2d,inset 0 0 0 12px var(--line)}
+html[data-style=toon] .deckSide::after{display:none}
+html[data-style=toon] .mplate{display:none}
+html[data-style=toon] .seam{background:linear-gradient(90deg,#0000,#000 40% 60%,#0000)}
+html[data-style=toon] .jcard{box-shadow:0 0 0 3px var(--line),8px 10px 0 #0e0e0e}
+/* 테이프가 들어올 때 살짝 튕기며 자리 잡기 */
+html[data-style=toon] .bigwrap{transition:transform .6s cubic-bezier(.22,1.5,.4,1),opacity .3s}
+
+/* ───────── 펼친 화면 ───────── */
+#openView{display:grid;grid-template-columns:1fr 1fr}
+.shelfSide{display:flex;flex-direction:column;min-height:0;padding:calc(var(--sa-t) + 12px) 14px calc(var(--sa-b) + 12px) calc(var(--sa-l) + 14px);gap:10px}
+.sh-head{display:flex;align-items:center;gap:8px}
+.sh-head h1{margin:0 auto 0 2px;font:700 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.3em;color:#dcdce0}
+.chip{font-size:12px;padding:9px 12px;border-radius:999px;background:linear-gradient(#2c2c30,#1a1a1c);box-shadow:inset 0 1px 0 #ffffff1a,0 0 0 1px #000;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:#555}
+.chip.on .dot{background:#1ed760}
+.tabs{display:flex;gap:6px}
+.tabs button{font-size:12px;padding:7px 12px;border-radius:999px;color:var(--dim)}
+.tabs button[aria-pressed=true]{background:#232326;color:var(--ink);box-shadow:0 0 0 1px #000}
+.grid{flex:1;overflow-y:auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px;align-content:start;padding:6px 4px 12px;-webkit-overflow-scrolling:touch}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:left}
+.tile svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px #000c);transition:transform .2s}
+.tile:active svg{transform:scale(.97)}
+.tile.now svg{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 10px #2e6b55aa)}
+.tile b{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-6px}
+.np{display:flex;flex-direction:column;gap:8px;padding:10px 10px 8px;border-radius:12px;box-shadow:inset 0 1px 0 #ffffff14,0 0 0 1px #000}
+.np .t{display:flex;align-items:baseline;gap:10px;padding:6px 12px;border-radius:6px}
+.np .t b{flex:1}
+.np .t span.tm,.np .t .tm span{display:inline}
+[hidden]{display:none!important}
+.np .tm{flex:none;font-size:20px;color:#ffc94a}
+.np .okeys{grid-template-columns:repeat(4,minmax(0,1fr))}.np .key{height:52px}
+.np .t b{display:block;font-weight:400;font-size:22px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .t span{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .ctl{display:flex;gap:4px}
+.np .ctl button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.np .ctl .pp{background:linear-gradient(#e9e9ec,#a9a9ae);color:#111;box-shadow:0 2px 0 #000}
+.np .row2{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.np .row2 .bar{flex:1}
+.np .row2 small{font:500 12px "Barlow Condensed",sans-serif;color:var(--dim);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:90px;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:#3a3a3f}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#a9a9ae);box-shadow:0 1px 3px #000}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#ddd;border:0}
+
+.deckSide{position:relative;overflow:hidden;box-shadow:inset 0 0 70px #000;
+ background:radial-gradient(circle,#000 0 2.6px,#ffffff14 3.2px,#0000 4px) 0 0/24px 24px,var(--tx-brushed),linear-gradient(160deg,#3a3a3e,#232326 50%,#141416);background-size:24px 24px,640px 100%,auto}
+.deckSide::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 55% at 55% 50%,#0000,#000a)}
+.mplate{position:absolute;right:calc(var(--sa-r) + 22px);bottom:calc(var(--sa-b) + 18px);z-index:0;padding:7px 10px;border-radius:4px;font:600 9px/1.4 "Barlow Condensed",sans-serif;letter-spacing:.2em;color:#b9b9be;text-align:right;
+ background:var(--tx-brushed),linear-gradient(#4a4a4f,#2c2c30);background-size:300px 100%,auto;box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #000,0 2px 4px #000}
+.lidin{background:repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 6px),var(--tx-grain),linear-gradient(#18181a,#0f0f10);background-size:auto,160px,auto;box-shadow:inset 0 0 0 1px #000,inset -10px 0 30px #000a}
+.lidin .scw{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eee,#8a8a90 50%,#2a2a2e);box-shadow:0 1px 1px #000}
+.lidin .scw::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:1px;background:#222;transform:rotate(35deg)}
+.sticker{margin:0 2px;padding:7px 10px;border-radius:3px;font:10.5px/1.35 "Special Elite",monospace;color:#3d382f;background:var(--tx-paper),#e9e1cc;background-size:300px;background-blend-mode:multiply;box-shadow:0 1px 2px #000;transform:rotate(-.4deg)}
+.deckSide::before{content:"";position:absolute;inset:10px;border-radius:18px;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #26262a,inset 0 8px 30px #000;pointer-events:none}
+.bigwrap{position:absolute;left:50%;top:50%;z-index:1;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .4s;will-change:transform}
+.bigwrap .shd{position:absolute;inset:1%;border-radius:4%;box-shadow:0 0 50px 6px #000,0 0 14px #000}
+.deckSide.out .bigwrap{opacity:0}
+.seam{position:fixed;top:0;bottom:0;left:50%;width:12px;margin-left:-6px;pointer-events:none;z-index:4;background:linear-gradient(90deg,#0000,#000b 35%,#19191b 50%,#000b 65%,#0000)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;text-align:center;padding:30px}
+
+
+/* 탭·검색 */
+.tabs{flex-wrap:wrap}
+.iabar{display:flex;flex-direction:column;gap:8px}
+body[data-tab=radio] #iaBar1{display:none}
+.sheet[data-st=radio] #iaBar2{display:none}
+.svcbar{display:flex;gap:6px}
+.svc{flex:1;min-width:0;height:26px;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:5px;font:600 9.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;overflow:hidden;color:#b9b9be;white-space:nowrap;
+ background:linear-gradient(#26262a,#151517);box-shadow:inset 0 1px 0 #ffffff18,0 0 0 1px #000}
+.svc i{width:5px;height:5px;border-radius:50%;background:#45454a;flex:none}
+.svc.on{color:#ffc94a}.svc.on i{background:#ffc94a;box-shadow:0 0 6px #ffb02e}
+.svc:active{transform:translateY(1px)}
+.shelfSide .radio,.shelfSide .tabs{display:none!important}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cats button{flex:none;font:600 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;padding:10px 12px;border-radius:6px;color:#b9b9be;background:linear-gradient(#2e2e32,#151517);box-shadow:inset 0 1px 0 #55555c,0 2px 0 #000}
+.cats button[aria-pressed=true]{color:#ffcf7a;transform:translateY(2px);box-shadow:inset 0 1px 0 #3a3a3f}
+.searchRow{display:flex;gap:8px}
+#rot{position:fixed;inset:0}
+.fnsw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;border-radius:6px;background:#000;box-shadow:0 0 0 1px #3a3a3e;width:100%;margin-top:2px}
+.fnsw button{height:30px;border-radius:4px;font:600 9.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#8f8f95;background:linear-gradient(#26262a,#141416)}
+.fnsw button[aria-pressed=true]{color:#141414;background:linear-gradient(#f4f4f6,#a9a9ae);box-shadow:0 1px 0 #000}
+.searchRow input{flex:1;font:16px/1.2 "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2c2c30;background:#0b0b0c;color:var(--ink);-webkit-user-select:text;user-select:text}
+body[data-tab=radio] #grid{display:none}
+.left-stack{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.left-stack>.grid{flex:1}
+
+/* 곡 목록: 카세트 속지(J카드) */
+.jcard{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;border-radius:6px;overflow:hidden;
+ background:var(--tx-paper),#ece4cf;background-size:400px;background-blend-mode:multiply;box-shadow:0 0 0 1px #000,0 10px 30px #000c;color:#1d1a15}
+.jcard.show{display:flex}
+.jc-head{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 12px 10px;border-bottom:2px solid #1d1a15}
+.jc-head .art{width:64px;height:64px;border-radius:2px;background:#1d1a15 center/cover;box-shadow:0 1px 3px #0006}
+.jc-head b{display:block;font:26px/1 "Nanum Pen Script",cursive;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jc-head span{display:block;font:11px/1.3 "Special Elite",monospace;color:#5a5246;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.jc-x{width:44px;height:44px;border-radius:50%;font-size:20px;color:#1d1a15}
+.jc-list{flex:1;overflow-y:auto;padding:6px 4px 14px}
+.jc-side{font:600 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.28em;color:#8a3020;padding:12px 12px 6px}
+.tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:baseline;width:100%;text-align:left;padding:9px 12px;border-bottom:1px dashed #1d1a1533;min-height:44px}
+.tr i{font:normal 12px "Special Elite",monospace;color:#6a6256}
+.tr b{font:19px/1.15 "Nanum Pen Script",cursive;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr small{font:11px "Special Elite",monospace;color:#6a6256}
+.tr.now{background:#1d1a1512}.tr.now i{color:#b8341e}.tr.now i::before{content:"▶ "}
+.jc-msg{padding:18px 14px;font:12px/1.5 "Special Elite",monospace;color:#5a5246}
+
+/* 라디오 */
+.radio{display:none;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:2px}
+body[data-tab=radio] .shelfSide .radio{display:flex}
+.sheet[data-st=radio] .radio{display:flex}
+.sheet[data-st=radio] #list{display:none}
+.bands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;border-radius:8px;background:#000;box-shadow:0 0 0 1px #3a3a3e;max-height:104px;overflow-y:auto;flex:none}
+.band{position:relative;height:46px;border-radius:3px 3px 5px 5px;font:600 10.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.2em;color:#b9b9be;
+ background:linear-gradient(#2e2e32,#151517);box-shadow:inset 0 1px 0 #55555c,0 3px 0 #000;padding-bottom:6px;overflow:hidden}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(#000,#cfcfd4 20%,#fff 40%,#77777d 70%,#28282b)}
+.band[aria-pressed=true]{transform:translateY(3px);box-shadow:inset 0 1px 0 #3a3a3f,0 0 0 #000;color:#ffcf7a}
+.band[aria-pressed=true]::before{content:"";position:absolute;left:8px;top:8px;width:5px;height:5px;border-radius:50%;background:#ffb347;box-shadow:0 0 6px #ffb347}
+.dialbox{position:relative;border-radius:12px;padding:5px;background:linear-gradient(160deg,#6e6e74,#e9e9ec 20%,#3c3c40 50%,#c4c4c8 80%,#55555a);box-shadow:0 0 0 1px #000,0 6px 14px #000a}
+.dial{position:relative;height:clamp(130px,22vh,170px);border-radius:8px;overflow:hidden;touch-action:none;cursor:ew-resize;
+ background:var(--tx-paper),radial-gradient(120% 140% at 50% 60%,#f3d79a,#d6a453 70%,#a7742d);background-size:400px,auto;background-blend-mode:multiply;box-shadow:inset 0 3px 12px #0008}
+.dial::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 50% 50%,#fff7d6,#0000 70%);opacity:.0;transition:opacity .5s;pointer-events:none;mix-blend-mode:screen}
+body.radio-on .dial::before{opacity:.55}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.needle{position:absolute;top:6px;bottom:6px;width:3px;margin-left:-1.5px;border-radius:2px;background:linear-gradient(#ff5a3a,#b8200c);box-shadow:2px 0 4px #0007;pointer-events:none;will-change:transform;left:0}
+.dial .glass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(170deg,#ffffff55 0 18%,#fff0 19% 60%,#ffffff14 61%),var(--tx-scratch);background-size:auto,420px}
+body[data-tab=radio] .sticker{display:none}
+.shelfSide .dial{height:clamp(92px,16vh,150px)}
+.shelfSide .radio{gap:8px}
+.shelfSide .band{height:38px}
+.shelfSide .bands{max-height:84px}
+.shelfSide .tuneRow .knob{width:70px;height:70px}
+.hmeter{flex:none;height:30px;border-radius:8px;padding:4px;background:linear-gradient(#141516,#0a0b0b);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px #8a7350,inset 0 0 0 4px #000}
+.hmeter canvas{width:100%;height:100%;display:block;border-radius:5px}
+.tuneRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.sig{width:76px;height:52px;border-radius:5px;padding:3px;background:linear-gradient(160deg,#9a958b,#f0ebe0 22%,#4d4a44 52%,#c9c3b6 80%,#6b675f);box-shadow:0 0 0 1px #000}
+.sig div{height:100%;border-radius:3px;background:var(--tx-paper),#efe2bf;background-size:200px;background-blend-mode:multiply;position:relative;overflow:hidden}
+.sig svg{position:absolute;inset:0;width:100%;height:100%}
+.lcd{background:repeating-linear-gradient(0deg,#0000 0 2px,#ffffff05 2px 3px),radial-gradient(120% 140% at 50% 0,#14120c,#050504 70%);box-shadow:inset 0 0 0 1px #000,inset 0 2px 8px #000,0 0 0 2px #2a2620,0 1px 0 2px #ffffff10;color:#ffc94a;font-family:"VT323","DotGothic16",monospace;text-shadow:0 0 6px #ffb02e88}
+.stplate{min-height:52px;padding:6px 10px;border-radius:6px;overflow:hidden;position:relative}
+.mq{display:block;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000);mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000)}
+.mq>i{display:inline-block;font-style:normal;padding-right:2.5em;animation:mq var(--d,10s) linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.stplate b{display:block;font-size:24px;line-height:1.05;font-weight:400}
+.stplate span{display:block;font-size:15px;line-height:1.1;color:#c79a3a}
+@media(prefers-reduced-motion:reduce){.mq>i{animation:none}}
+.knobwrap{display:flex;align-items:center;gap:6px}
+.fine{width:34px;height:44px;border-radius:6px;font-size:13px;color:#c9c9cc;background:linear-gradient(#2e2e32,#151517);box-shadow:inset 0 1px 0 #55555c,0 2px 0 #000}
+.knob{width:82px;height:82px;border-radius:50%;position:relative;touch-action:none;cursor:grab;
+ background:repeating-conic-gradient(#3a3a3e 0 4deg,#18181a 4deg 8deg);box-shadow:0 6px 10px #000,0 0 0 1px #000,inset 0 0 0 2px #0008}
+.knob .cap{position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#f4f4f6,#9a9aa0 45%,#3a3a3e 90%);box-shadow:inset 0 -2px 4px #0008,0 1px 2px #000}
+.knob .mark{position:absolute;left:50%;top:12px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:#b8200c}
+.knob .rot{position:absolute;inset:0;will-change:transform}
+.rhint{font-size:12px;color:var(--dim);margin:0 2px}
+.sheettabs{display:flex;gap:6px}
+.sheettabs button{flex:1;font-size:13px;padding:10px;border-radius:999px;color:var(--dim)}
+.sheettabs button[aria-pressed=true]{background:#232326;color:var(--ink);box-shadow:0 0 0 1px #000}
+.sheet .left-stack{flex:1;min-height:0}
+
+/* 시트 / 대화상자 / 토스트 */
+.sheet{position:fixed;left:0;right:0;bottom:0;height:80%;z-index:8;display:flex;flex-direction:column;gap:10px;padding:12px 16px calc(var(--sa-b) + 16px);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .35s;box-shadow:0 -18px 40px #000,inset 0 1px 0 #ffffff1c}
+.sheet.show{transform:none}
+.grab{width:42px;height:4px;border-radius:4px;background:#3a3a3f;margin:0 auto 2px}
+.list{overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:6px;border-radius:10px}
+.row.now{background:#ffffff0c;box-shadow:inset 0 0 0 1px #2e6b55}
+.row svg{width:86px;height:auto;display:block}
+.row b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row span{font-size:12px;color:var(--dim)}
+.dlg{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:#000a;padding:20px}
+.dlg.show{display:grid}
+.card{width:min(460px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 1px #000,0 20px 60px #000,inset 0 1px 0 #ffffff1a}
+.card h2{margin:0;font:700 20px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.16em}
+.card p,.card li{margin:0;font-size:13.5px;color:#c4c2bd}
+.card ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.card label{font-size:12px;color:var(--dim)}
+.card input[type=text]{width:100%;font:16px/1.2 "Noto Sans KR",sans-serif;padding:12px;border-radius:10px;border:1px solid #333;background:#0d0d0e;color:var(--ink);-webkit-user-select:text;user-select:text}
+.card code{display:block;font-size:12.5px;padding:10px;border-radius:8px;background:#0d0d0e;border:1px solid #2a2a2d;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.card .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.urlrow{display:flex;gap:8px}.urlrow input{flex:1}
+.hint2{font-size:12px!important;color:var(--dim)!important}
+.mylist{display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow-y:auto}
+.mylist div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#0e0e10;box-shadow:0 0 0 1px #000}
+.mylist b{flex:1;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mylist small{color:var(--dim);font-size:11px;white-space:nowrap}
+.mylist button{width:32px;height:32px;border-radius:50%;color:#bbb;background:#26262a}
+.btn{padding:11px 16px;border-radius:10px;font-size:14px;background:#262629;box-shadow:inset 0 1px 0 #ffffff1a,0 0 0 1px #000}
+.btn.pri{background:#1db954;color:#06140b;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(var(--sa-b) + 24px);transform:translate(-50%,20px);opacity:0;transition:.3s;z-index:12;background:#1c1c1fee;padding:10px 16px;border-radius:999px;font-size:13px;box-shadow:0 0 0 1px #000;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.sheet,.bigwrap,.wk-win svg,.toast{transition:none}}
+</style>
+</head>
+<body data-mode="cover" data-tab="archive">
+<div id="rot">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gdefs"></defs>
+<filter id="cel" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+ <feComponentTransfer in="SourceGraphic" result="p"><feFuncR type="linear" slope="1.12" intercept="-.04"/><feFuncG type="linear" slope="1.12" intercept="-.04"/><feFuncB type="linear" slope="1.12" intercept="-.04"/></feComponentTransfer>
+ <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood flood-color="#0b0b0b"/><feComposite in2="d" operator="in" result="ol"/>
+ <feMerge><feMergeNode in="ol"/><feMergeNode in="p"/></feMerge></filter></svg>
+
+<!-- 접은 화면 -->
+<section id="coverView" class="view metal" data-fn="tape">
+  <div class="cv-top">
+    <div class="fnsw" role="group" aria-label="기능 선택"><button data-fn="tape" aria-pressed="true">TAPE</button><button data-fn="radio" aria-pressed="false">RADIO</button></div>
+  </div>
+  <div class="cv-stage">
+    <div class="cv-win" id="wkWin" aria-label="카세트 창, 누르면 재생 또는 일시정지"><div class="lid-grip"></div><div class="vctr"><div class="ctr flip" id="cCtr"><span><em>0</em></span><span><em>0</em></span><i></i><span><em>0</em></span><span><em>0</em></span></div></div><div class="vmeter"><canvas id="lvl2" aria-label="음량 레벨미터"></canvas></div>
+      <div class="lidwin"><div class="tapebox" id="coverBox"><div class="cvwrap layers" id="coverTape"></div></div><div class="wk-glass"></div></div>
+    </div>
+    <div class="rbody" id="rbody">
+      <div class="grille"><canvas id="lvl" aria-label="음량 레벨미터"></canvas></div>
+      <div class="dialbox"><div class="dial" id="cdial" aria-label="주파수 눈금, 좌우로 밀어 채널을 맞추세요"><svg id="cdialSvg"></svg><div class="needle" id="cneedle"></div><div class="glass"></div></div></div>
+      <div class="rrow"><div class="stplate lcd"><b id="cstName">다이얼을 돌려 보세요</b><span id="cstInfo">FM — MHz</span></div>
+        <button class="fine" data-step="-1" aria-label="이전 방송국">◀</button><div class="knob" id="knob2" aria-label="튜닝 손잡이"><div class="rot" id="knobRot2"><div class="cap"></div><div class="mark"></div></div></div><button class="fine" data-step="1" aria-label="다음 방송국">▶</button></div>
+      <div class="presets" id="presets2" role="group" aria-label="라디오 장르"></div>
+    </div>
+  </div>
+  <div class="cv-keys">
+    <button class="key" id="cList" aria-label="테이프 목록 열기"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5l8 9H4zM4 16h16v3H4z"/></svg><small>OPEN</small></button>
+    <button class="key" data-act="prev" aria-label="이전 곡"><svg class="icon" viewBox="0 0 24 24"><path d="M11 6v12L2 12zM21 6v12l-9-6z"/></svg><small>REW</small></button>
+    <button class="key play" data-act="toggle" aria-label="재생 또는 일시정지"><svg class="icon pi" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><small class="pl">PLAY</small></button>
+    <button class="key" data-act="next" aria-label="다음 곡"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6v12l9-6zM13 6v12l9-6z"/></svg><small>F.FWD</small></button>
+    <button class="key" data-act="stop" aria-label="정지"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg><small>STOP</small></button>
+  </div>
+</section>
+
+<!-- 펼친 화면 -->
+<section id="openView" class="view">
+  <aside class="shelfSide lidin"><span class="scw" style="right:10px;top:calc(var(--sa-t) + 6px)"></span><span class="scw" style="left:10px;bottom:calc(var(--sa-b) + 8px)"></span>
+    <div class="sh-head"><h1>TAPE SHELF</h1><button class="chip" id="spBtn" data-open="settings" style="display:none"><span class="dot"></span><span id="spTxt">Spotify 연결</span></button></div>
+    <p class="sticker">▸ 저작권이 풀린 음악(CC · 퍼블릭 도메인)과 연결한 내 음악 · 4.76 cm/s</p>
+    <div class="svcbar"></div>
+    <div class="iabar" id="iaBar1"></div>
+    <div class="left-stack" id="leftStack"><div class="grid" id="grid"></div>
+      <div class="radio" id="radio">
+        <div class="bands" id="bands1" role="group" aria-label="라디오 장르"></div>
+        <div class="hmeter"><canvas id="lvl3" aria-label="음량 레벨미터"></canvas></div>
+        <div class="dialbox"><div class="dial" id="dial" aria-label="주파수 눈금, 좌우로 밀어 채널을 맞추세요"><svg id="dialSvg"></svg><div class="needle" id="needle"></div><div class="glass"></div></div></div>
+        <div class="tuneRow">
+          <div class="sig" aria-label="신호 세기"><div><svg viewBox="0 0 100 58" id="sigSvg"></svg></div></div>
+          <div class="stplate lcd"><b id="stName">다이얼을 돌려 보세요</b><span id="stInfo">FM — MHz</span></div>
+          <div class="knobwrap"><button class="fine" id="tuneDown" aria-label="이전 방송국">◀</button><div class="knob" id="knob" aria-label="튜닝 손잡이"><div class="rot" id="knobRot"><div class="cap"></div><div class="mark"></div></div></div><button class="fine" id="tuneUp" aria-label="다음 방송국">▶</button></div>
+        </div>
+        <p class="rhint" id="rhint" hidden>손잡이를 돌리거나 눈금을 밀어 방송국을 맞추세요. 방송국 사이에서는 지직거리는 잡음이 나요.</p>
+      </div>
+      <div class="jcard" id="jcard" role="dialog" aria-label="곡 목록"></div></div>
+    <div class="np plastic">
+      <div class="t lcd"><b id="oTitle">테이프를 골라주세요</b><span class="tm"><span id="oPos">0:00</span> / <span id="oDur">0:00</span></span><span id="oArtist" hidden></span><i id="oBar" hidden></i><input type="range" id="vol" min="0" max="100" value="70" hidden></div>
+      <div class="cv-keys okeys">
+        <button class="key" data-act="prev" aria-label="이전 곡"><svg class="icon" viewBox="0 0 24 24"><path d="M11 6v12L2 12zM21 6v12l-9-6z"/></svg><small>REW</small></button>
+        <button class="key play" data-act="toggle" aria-label="재생 또는 일시정지"><svg class="icon pi" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><small class="pl">PLAY</small></button>
+        <button class="key" data-act="next" aria-label="다음 곡"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6v12l9-6zM13 6v12l9-6z"/></svg><small>F.FWD</small></button>
+        <button class="key" data-act="stop" aria-label="정지"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg><small>STOP</small></button>
+      </div>
+    </div>
+  </aside>
+  <section class="deckSide" id="deckSide"><div class="mplate">NOIR NT-1<br>AUTO REVERSE MECHANISM<br>CAPSTAN DRIVE · DC 3V</div><div class="bigwrap layers" id="bigwrap"></div><div class="empty" id="deckEmpty">선반에서 테이프를 고르면<br>여기에 들어가요</div></section>
+  <div class="seam"></div>
+</section>
+
+<!-- 접은 화면용 테이프 시트 -->
+<div class="sheet metal" id="sheet" data-st="tape"><div class="grab"></div><div class="svcbar"></div><div class="iabar" id="iaBar2"></div><div class="left-stack" id="sheetStack"><div class="list" id="list"></div></div></div>
+
+<!-- Spotify 설정 -->
+<div class="dlg" id="settings" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="card metal">
+    <h2 id="stTitle">SPOTIFY 연결</h2>
+    <div id="stOn" hidden><p id="stUser"></p><div class="acts"><button class="btn" id="spReload">테이프 다시 불러오기</button><button class="btn" id="spOut">연결 끊기</button><button class="btn" data-close>닫기</button></div></div>
+    <div id="stOff">
+      <ol>
+        <li>developer.spotify.com 대시보드에서 앱을 하나 만드세요. (Spotify 프리미엄 계정 필요)</li>
+        <li>앱 설정의 Redirect URI에 아래 주소를 그대로 넣고, Web API와 Web Playback SDK를 체크하세요.</li>
+      </ol>
+      <code id="redir"></code>
+      <label for="cid">앱의 Client ID</label>
+      <input type="text" id="cid" autocomplete="off" spellcheck="false" placeholder="32자리 Client ID">
+      <p id="stNote"></p>
+      <div class="acts"><button class="btn" data-close>닫기</button><button class="btn pri" id="spLogin">Spotify로 로그인</button></div>
+    </div>
+  </div>
+</div>
+<div class="dlg" id="amDlg" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+  <div class="card metal">
+    <h2 id="amTitle">APPLE MUSIC 연결</h2>
+    <div id="amOn" hidden><p id="amUser"></p><div class="acts"><button class="btn" id="amReload">테이프 다시 불러오기</button><button class="btn" id="amOut">연결 끊기</button><button class="btn" data-close>닫기</button></div></div>
+    <div id="amOff">
+      <p>Apple Music을 연결하려면 Apple 개발자 계정에서 만든 개발자 토큰(MusicKit)이 필요해요. 자세한 방법은 연결 안내서를 봐 주세요.</p>
+      <label for="amTok">개발자 토큰</label>
+      <input type="text" id="amTok" autocomplete="off" spellcheck="false" placeholder="eyJ…로 시작하는 긴 토큰">
+      <p id="amNote">Apple Music 구독이 있는 Apple 계정으로 로그인해야 재생돼요.</p>
+      <div class="acts"><button class="btn" data-close>닫기</button><button class="btn pri" id="amLogin">Apple Music으로 로그인</button></div>
+    </div>
+  </div>
+</div>
+<div class="dlg" id="myDlg" role="dialog" aria-modal="true" aria-labelledby="myTitle">
+  <div class="card metal">
+    <h2 id="myTitle">내 음악 추가</h2>
+    <p>폰에 있는 음악 파일(mp3, m4a, wav, flac 등)을 고르거나, 음악 파일 주소를 넣으면 테이프로 만들어 선반에 올려요. 넣은 음악은 이 폰 안에만 저장돼요.</p>
+    <button class="btn pri" id="myPick" type="button">파일 고르기</button>
+    <label for="myUrl">음악 파일 주소</label>
+    <div class="urlrow"><input type="text" id="myUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/song.mp3"><button class="btn" id="myAdd" type="button">추가</button></div>
+    <p class="hint2">주소는 mp3처럼 음악 파일로 바로 이어지는 링크여야 해요. Dropbox 공유 링크도 돼요. 유튜브·스트리밍 앱 주소는 재생할 수 없어요.</p>
+    <div class="mylist" id="myList"></div>
+    <div class="acts"><button class="btn" data-close>닫기</button></div>
+  </div>
+</div>
+<input type="file" id="myFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id),$$=s=>[...document.querySelectorAll(s)],R=Math.random,rootSt=document.documentElement.style;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=ms=>{const s=Math.max(0,Math.floor((ms||0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const store={get(k,d){try{const v=localStorage.getItem('nt2-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nt2-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('nt2-'+k)}catch(e){}}};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ───────── 질감 ───────── */
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function noise(x,w,h,amt,alpha){const id=x.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=(R()-.5)*amt;if(alpha){d[i]=d[i+1]=d[i+2]=n>0?255:0;d[i+3]=Math.abs(n)}else{d[i]+=n;d[i+1]+=n;d[i+2]+=n}}x.putImageData(id,0,0)}
+function brushed(){const w=640,h=80,c=mk(w,h),x=c.getContext('2d');for(let y=0;y<h;y+=.5)for(let k=0;k<5;k++){x.strokeStyle=R()<.5?`rgba(255,255,255,${.015+R()*.05})`:`rgba(0,0,0,${.05+R()*.12})`;x.lineWidth=.5;const a=R()*w;x.beginPath();x.moveTo(a,y);x.lineTo(a+40+R()*420,y);x.stroke()}return c.toDataURL()}
+function grain(){const s=160,c=mk(s,s),x=c.getContext('2d');noise(x,s,s,40,true);return c.toDataURL()}
+function scratch(){const s=420,c=mk(s,s),x=c.getContext('2d');for(let k=0;k<60;k++){x.strokeStyle=`rgba(255,255,255,${.02+R()*.07})`;x.lineWidth=.4+R()*.5;x.beginPath();
+  {const a=R()*s,b=R()*s,l=10+R()*90,t=-.75+R()*.2;x.moveTo(a,b);x.lineTo(a+l*Math.cos(t),b+l*Math.sin(t))}x.stroke()}return c.toDataURL()}
+function paper(){const w=400,h=260,c=mk(w,h),x=c.getContext('2d');x.fillStyle='#fbf8f0';x.fillRect(0,0,w,h);
+  for(let k=0;k<6;k++){const g=x.createRadialGradient(R()*w,R()*h,0,R()*w,R()*h,30+R()*100);g.addColorStop(0,`rgba(150,115,60,${.04+R()*.07})`);g.addColorStop(1,'rgba(150,115,60,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+  for(let k=0;k<1400;k++){const a=R()*w,b=R()*h,l=3+R()*10,t=R()*6;x.strokeStyle=R()<.6?`rgba(110,90,60,${.05+R()*.08})`:`rgba(255,255,255,${.2+R()*.3})`;x.lineWidth=.4+R()*.4;x.beginPath();x.moveTo(a,b);x.lineTo(a+l*Math.cos(t),b+l*Math.sin(t));x.stroke()}
+  for(let k=0;k<30;k++){x.fillStyle=`rgba(140,95,40,${.06+R()*.14})`;x.beginPath();x.arc(R()*w,R()*h,.4+R()*1.6,0,7);x.fill()}
+  noise(x,w,h,14);return c.toDataURL()}
+function wear(){const w=400,h=260,c=mk(w,h),x=c.getContext('2d');for(let k=0;k<2000;k++){x.fillStyle=`rgba(250,246,236,${.2+R()*.6})`;const r=.3+R()*1.1;x.beginPath();x.ellipse(R()*w,R()*h,r,r*(.4+R()),R()*3,0,7);x.fill()}
+  for(let k=0;k<18;k++){x.strokeStyle=`rgba(250,246,236,${.3+R()*.4})`;x.lineWidth=.5+R();const a=R()*w,b=R()*h;x.beginPath();x.moveTo(a,b);x.lineTo(a+R()*40-20,b+R()*20-10);x.stroke()}return c.toDataURL()}
+function rings(){const s=300,c=mk(s,s),x=c.getContext('2d'),m=s/2;for(let r=m;r>0;r-=.6){const j=(R()-.5)*16,b=R()<.03?16:0;x.fillStyle=`rgb(${58+j+b},${40+j*.8+b},${28+j*.6+b})`;x.beginPath();x.arc(m,m,r,0,7);x.fill()}
+  x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,0,s,s);g.addColorStop(0,'rgba(255,225,190,.25)');g.addColorStop(.45,'rgba(255,225,190,0)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,s,s);return c.toDataURL()}
+const TOON=document.documentElement.dataset.style==='toon';
+function toonRings(){const s=300,c=mk(s,s),x=c.getContext('2d'),m=s/2;x.fillStyle='#7a3f22';x.beginPath();x.arc(m,m,m,0,7);x.fill();
+  for(let r=m;r>6;r-=5){x.strokeStyle=r%15<5?'#5a2c16':'#8e4c2a';x.lineWidth=1.4;x.beginPath();x.arc(m,m,r,0,7);x.stroke()}
+  x.fillStyle='rgba(255,214,170,.18)';x.beginPath();x.moveTo(m,m);x.arc(m,m,m,-2.4,-1.6);x.fill();return c.toDataURL()}
+const TX={brushed:brushed(),grain:grain(),scratch:TOON?'data:image/gif;base64,R0lGODlhAQABAAAAACw=':scratch(),paper:paper(),wear:wear(),rings:TOON?toonRings():rings()};
+rootSt.setProperty('--tx-brushed',`url(${TX.brushed})`);rootSt.setProperty('--tx-paper',`url(${TX.paper})`);rootSt.setProperty('--tx-wear',`url(${TX.wear})`);rootSt.setProperty('--tx-grain',`url(${TX.grain})`);rootSt.setProperty('--tx-scratch',`url(${TX.scratch})`);
+
+$('gdefs').innerHTML=`
+<pattern id="pGrain" width="160" height="160" patternUnits="userSpaceOnUse"><image href="${TX.grain}" width="160" height="160"/></pattern>
+<pattern id="pPaper" width="400" height="260" patternUnits="userSpaceOnUse"><image href="${TX.paper}" width="400" height="260"/></pattern>
+<pattern id="pWear" width="400" height="260" patternUnits="userSpaceOnUse"><image href="${TX.wear}" width="400" height="260"/></pattern>
+<pattern id="pScratch" width="300" height="300" patternUnits="userSpaceOnUse"><image href="${TX.scratch}" width="300" height="300"/></pattern>
+<pattern id="pR1" patternUnits="userSpaceOnUse" x="90" y="63" width="120" height="120"><image href="${TX.rings}" width="120" height="120"/></pattern><pattern id="pR2" patternUnits="userSpaceOnUse" x="190" y="63" width="120" height="120"><image href="${TX.rings}" width="120" height="120"/></pattern>
+<radialGradient id="gHub" cx=".38" cy=".32" r=".8">${TOON?'<stop offset="0" stop-color="#f6ead0"/><stop offset=".7" stop-color="#f1e2c2"/><stop offset=".71" stop-color="#d7c39b"/>':'<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9e5da"/><stop offset="1" stop-color="#aaa294"/>'}</radialGradient>
+<radialGradient id="gRing" cx=".36" cy=".3" r=".85">${TOON?'<stop offset="0" stop-color="#f6ead0"/><stop offset=".62" stop-color="#f1e2c2"/><stop offset=".63" stop-color="#d4bf96"/>':'<stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f1efe9"/><stop offset=".8" stop-color="#cfcbc1"/><stop offset="1" stop-color="#a7a296"/>'}</radialGradient>
+<linearGradient id="gWall" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#77746c"/><stop offset=".5" stop-color="#bdb9af"/><stop offset="1" stop-color="#f4f2ec"/></linearGradient>
+<radialGradient id="gFloor" cx=".6" cy=".7" r=".7"><stop offset="0" stop-color="#3a3a3e"/><stop offset="1" stop-color="#121214"/></radialGradient>
+<linearGradient id="gTooth" x1="0" y1="0" x2="1" y2="0">${TOON?'<stop offset="0" stop-color="#f3e5c6"/><stop offset=".5" stop-color="#f3e5c6"/><stop offset=".51" stop-color="#d7c39b"/>':'<stop offset="0" stop-color="#cfcbc2"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#b3aea3"/>'}</linearGradient>
+<radialGradient id="gScrew" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".45" stop-color="#9a9a9e"/><stop offset="1" stop-color="#3a3a3e"/></radialGradient>
+<linearGradient id="gGlare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".02"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+<linearGradient id="gShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<linearGradient id="gChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafafc"/><stop offset=".35" stop-color="#a3a3a9"/><stop offset=".6" stop-color="#e6e6ea"/><stop offset="1" stop-color="#55555b"/></linearGradient>
+<linearGradient id="gCyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3a3e"/><stop offset=".3" stop-color="#f6f6f8"/><stop offset=".55" stop-color="#9a9aa0"/><stop offset=".8" stop-color="#d6d6da"/><stop offset="1" stop-color="#2e2e32"/></linearGradient>
+<linearGradient id="gTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9b9be"/></linearGradient>
+<linearGradient id="gPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a50"/><stop offset=".12" stop-color="#2c2c30"/><stop offset="1" stop-color="#151517"/></linearGradient>
+<linearGradient id="gBevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient>
+<radialGradient id="gRoller" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#4a4a4e"/><stop offset=".55" stop-color="#1c1c1e"/><stop offset=".85" stop-color="#0a0a0b"/><stop offset="1" stop-color="#2a2a2e"/></radialGradient>
+<radialGradient id="gGear" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#c9c9ce"/><stop offset=".8" stop-color="#7c7c82"/><stop offset="1" stop-color="#4a4a50"/></radialGradient>
+<radialGradient id="gWinShade" cx=".5" cy=".5" r=".6"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<filter id="fDrop" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-color="#000" flood-opacity=".75"/></filter>
+<filter id="fSoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="gArtFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+<clipPath id="cShell"><rect x="2" y="2" width="396" height="252" rx="12"/></clipPath>
+<clipPath id="cLab"><rect x="22" y="16" width="356" height="156" rx="6"/></clipPath>
+<clipPath id="cWin"><rect x="112" y="94" width="176" height="58" rx="29"/></clipPath>
+<clipPath id="cStrip"><rect x="178" y="104" width="44" height="38" rx="3"/></clipPath>`;
+
+/* ───────── 색 ───────── */
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const rgb=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const lum=h=>{const[r,g,b]=rgb(h);return(.299*r+.587*g+.114*b)/255};
+const on=h=>lum(h)>.58?'#141414':'#f5f1e8';
+const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return hex(...A.map((v,i)=>v+(B[i]-v)*t))};
+function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+const PAL=[['#d8572a','#1d3557'],['#7b5ea7','#f2c14e'],['#2a9d8f','#e9c46a'],['#c8372d','#f1e9da'],['#264653','#e76f51'],['#e0b83a','#1b1b1b'],['#3d5a80','#ee6c4d'],['#9c2c4f','#f4d58d']];
+function extract(url){return new Promise(res=>{if(!url)return res(null);const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{const c=mk(24,24),x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let best=null,bs=-1,ar=0,ag=0,ab=0;
+    for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=(mx-mn)*(1-Math.abs((mx+mn)/255-1)*.5);ar+=r;ag+=g;ab+=b;if(s>bs&&mx>60){bs=s;best=[r,g,b]}}
+    const n=d.length/4,avg=hex(ar/n,ag/n,ab/n);res({c1:best?hex(...best):avg,c2:avg})}catch(e){res(null)}};im.onerror=()=>res(null);im.src=url})}
+
+/* ───────── 카세트 그리기 (가로 400×256) ───────── */
+const TPL=['art','color','white','tint','pattern'];
+function fitText(txt,max,size,ratio){const est=[...txt].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80?1:ratio),0)*size;return est>max?` textLength="${max}" lengthAdjust="spacingAndGlyphs"`:''}
+function short(s,n){s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s}
+function tapeSVG(t,mode){ // mode: 'tile' | 'cover' | 'big'
+  const tpl=t.tpl,c1=t.c1,c2=t.c2,title=esc(short(t.title,30)),artist=esc(short(t.artist,34)),big=mode==='big';
+  const shell={art:'#19191a',color:'#232325',white:'#e6e2d8',tint:c1,pattern:'#1c1c1d'}[tpl];
+  const dark=lum(shell)<.5,ink=dark?'#000':'#6d675c';
+  const art=t.art?`<image href="${esc(t.art)}" x="0" y="0" width="1" height="1"/>`:'';
+  const thumb=(x,y,s)=>t.art?`<rect x="${x-2}" y="${y-2}" width="${s+4}" height="${s+4}" fill="#f6f2e8"/><image href="${esc(t.art)}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid slice"/>`:'';
+  let lab='';
+  if(tpl==='art'){
+    lab=t.art?`<image href="${esc(t.art)}" x="22" y="16" width="356" height="156" preserveAspectRatio="xMidYMid slice"/>`:`<rect x="22" y="16" width="356" height="156" fill="${c1}"/>`;
+    lab+=`<rect x="22" y="16" width="356" height="156" fill="url(#gArtFade)"/>
+    <g transform="rotate(-1.6 200 40)"><rect x="104" y="26" width="192" height="30" fill="#f1e8d2"/><rect x="104" y="26" width="192" height="30" fill="url(#pPaper)" style="mix-blend-mode:multiply"/>
+    <text x="200" y="48" text-anchor="middle" font-family="Nanum Pen Script,cursive" font-size="22" fill="#1a1a1a"${fitText(title,180,22,.42)}>${title}</text></g>
+    <text x="36" y="132" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="#fff" opacity=".9">A</text>`}
+  else if(tpl==='color'){
+    lab=`<rect x="22" y="16" width="356" height="156" fill="${c1}"/><rect x="22" y="16" width="356" height="156" fill="url(#pPaper)" style="mix-blend-mode:multiply"/>
+    <rect x="22" y="16" width="356" height="16" fill="${c2}"/><rect x="22" y="34" width="356" height="3" fill="${c2}" opacity=".6"/>
+    <text x="200" y="74" text-anchor="middle" font-family="Bebas Neue,Black Han Sans,sans-serif" font-size="34" fill="${on(c1)}"${fitText(title,320,34,.42)}>${title}</text>
+    <text x="200" y="90" text-anchor="middle" font-family="Special Elite,monospace" font-size="10" fill="${on(c1)}" opacity=".75"${fitText(artist,300,10,.6)}>${artist}</text>
+    <text x="40" y="128" font-family="Special Elite,monospace" font-size="14" fill="${on(c1)}">A</text>${thumb(312,98,44)}
+    <text x="40" y="164" font-family="Barlow Condensed,sans-serif" font-size="8" letter-spacing="2" fill="${on(c1)}" opacity=".7">STEREO · TYPE I</text>`}
+  else if(tpl==='white'){
+    lab=`<rect x="22" y="16" width="356" height="156" fill="#f3eee2"/><rect x="22" y="16" width="356" height="156" fill="url(#pPaper)" style="mix-blend-mode:multiply"/>
+    <rect x="22" y="16" width="356" height="58" fill="${c1}"/><rect x="22" y="150" width="356" height="22" fill="${c2}"/>
+    <text x="200" y="56" text-anchor="middle" font-family="Barlow Condensed,Black Han Sans,sans-serif" font-weight="600" font-size="26" letter-spacing="1" fill="${on(c1)}"${fitText('((( '+title+' )))',330,26,.45)}>((( ${title} )))</text>
+    <text x="200" y="166" text-anchor="middle" font-family="Special Elite,monospace" font-size="9" fill="${on(c2)}"${fitText(artist,300,9,.6)}>${artist}</text>
+    ${thumb(44,98,44)}<text x="350" y="134" font-family="Special Elite,monospace" font-size="15" fill="#3a352c">A</text>`}
+  else if(tpl==='tint'){
+    lab=`<rect x="22" y="16" width="356" height="156" fill="#121212"/><rect x="22" y="16" width="356" height="156" fill="url(#pGrain)" opacity=".6"/>
+    <text x="40" y="66" font-family="Bebas Neue,Black Han Sans,sans-serif" font-size="38" fill="${c1}"${fitText(title,250,38,.42)}>${title}</text>
+    <text x="40" y="86" font-family="Barlow Condensed,sans-serif" font-size="12" letter-spacing="1" fill="${c1}" opacity=".75"${fitText(artist,250,12,.5)}>${artist}</text>
+    <g stroke="${c1}" stroke-width="4" stroke-linecap="round"><line x1="300" y1="104" x2="314" y2="98"/><line x1="302" y1="122" x2="320" y2="122"/><line x1="300" y1="140" x2="314" y2="146"/></g>
+    <circle cx="100" cy="123" r="9" fill="${c1}"/>${thumb(326,28,44)}`}
+  else{
+    let tri='';for(let y=16;y<172;y+=26)for(let x=22;x<378;x+=26){const a=(x+y)%52===0;tri+=`<path d="M${x} ${y+26}L${x+13} ${y}L${x+26} ${y+26}Z" fill="${a?c1:mix(c1,'#000000',.35)}"/>`}
+    lab=`<rect x="22" y="16" width="356" height="156" fill="${c2}"/><g opacity=".85">${tri}</g><rect x="22" y="16" width="356" height="156" fill="url(#pPaper)" style="mix-blend-mode:multiply"/>
+    <rect x="66" y="28" width="268" height="30" fill="#f7f3ea"/><rect x="66" y="28" width="268" height="30" fill="url(#pPaper)" style="mix-blend-mode:multiply"/>
+    <text x="200" y="51" text-anchor="middle" font-family="Bebas Neue,Black Han Sans,sans-serif" font-size="22" fill="#151515"${fitText(title,250,22,.42)}>${title}</text>`}
+  const packs=(op)=>`<circle class="pk1" cx="150" cy="123" r="50" fill="url(#pR1)" opacity="${op}"/><circle class="pk2" cx="250" cy="123" r="22" fill="url(#pR2)" opacity="${op}"/>`;
+  let ridge='';for(let i=0;i<18;i++)ridge+=`<rect x="${4}" y="${70+i*6}" width="8" height="2" rx="1"/><rect x="${388}" y="${70+i*6}" width="8" height="2" rx="1"/>`;
+  const hub=(cx)=>`<g transform="translate(${cx} 123)">
+    <circle r="19" fill="#040404"/><circle r="18.4" fill="none" stroke="#3a3a3d" stroke-width=".7"/>
+    <circle r="16.3" fill="#000" opacity=".55" transform="translate(.6 .9)"/>
+    <circle r="16" fill="url(#gRing)"/><circle r="16" fill="none" stroke="#5e5a52" stroke-width=".5"/>
+    <circle r="12.2" fill="url(#gWall)"/><circle r="10.6" fill="#262629"/><circle r="10.6" fill="url(#gFloor)"/>
+    <g class="hb">
+      ${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a})"><path d="M-2.3 -10.9 L2.3 -10.9 L1.5 -6.6 L-1.5 -6.6 Z" fill="#000" opacity=".45" transform="translate(.5 .6)"/><path d="M-2.3 -10.9 L2.3 -10.9 L1.5 -6.6 L-1.5 -6.6 Z" fill="url(#gTooth)"/></g>`).join('')}
+      <rect x="-.6" y="-15.4" width="1.2" height="2.6" rx=".4" fill="#8f8a80"/><circle cx="0" cy="13.9" r=".9" fill="#a39e93"/>
+    </g>
+    <circle r="5.6" fill="#0b0b0c"/><circle r="5.6" fill="none" stroke="#4a4a4e" stroke-width=".6"/><circle r="2.2" fill="#1c1c1f"/>
+    <path d="M-12.6 -7.6 A14.6 14.6 0 0 1 3 -14.3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+    <path d="M12.4 7.9 A14.6 14.6 0 0 1 -4 14" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" opacity=".25"/>
+    <path d="M-3.4 -4.2 A5.4 5.4 0 0 1 2.6 -4.7" fill="none" stroke="#fff" stroke-width=".7" opacity=".35"/>
+  </g>`;
+  const screw=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><circle r="5" fill="#000" opacity=".5" cy=".8"/><circle r="4.6" fill="url(#gScrew)"/><path d="M-3 0H3M0 -3V3" stroke="#222" stroke-width="1.1"/></g>`;
+  const layered=mode!=='tile';
+  const WS=big?' transform="translate(200 123) scale(1.45) translate(-200 -123)"':'';
+  const winG=`<g${WS}><g clip-path="url(#cWin)"><rect x="114" y="96" width="172" height="54" fill="#121112"/>
+   ${packs(1)}<circle class="pk1" cx="150" cy="123" r="50" fill="none" stroke="#a88866" stroke-opacity=".35" stroke-width=".8"/><circle class="pk2" cx="250" cy="123" r="22" fill="none" stroke="#a88866" stroke-opacity=".35" stroke-width=".8"/>
+   <rect x="112" y="94" width="176" height="58" fill="#0d0d10" opacity=".28"/>
+   <g stroke="#fff" stroke-opacity=".5" stroke-width=".6"><line x1="186" y1="104" x2="186" y2="109"/><line x1="200" y1="104" x2="200" y2="111"/><line x1="214" y1="104" x2="214" y2="109"/></g>
+   <rect x="178" y="104" width="44" height="38" rx="3" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+   ${hub(150)}${hub(250)}
+   <rect x="112" y="94" width="176" height="58" fill="url(#gWinShade)"/><rect x="114" y="96" width="172" height="54" fill="url(#gGlare)"/>${mode==='cover'?'':'<rect x="114" y="96" width="172" height="54" fill="url(#pScratch)" opacity=".35"/>'}</g></g>`;
+  const open='<svg viewBox="0 0 400 256" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">';
+  const body=`${big?mechBack():''}
+  <g clip-path="url(#cShell)">
+   <rect x="2" y="2" width="396" height="252" fill="${shell}"/>
+   <rect x="2" y="2" width="396" height="252" fill="url(#pGrain)" opacity="${mode==='cover'?.15:dark?.55:.35}"/>
+   <rect x="2" y="2" width="396" height="252" fill="url(#gShade)"/>
+   <g fill="${dark?'#000':'#00000033'}" opacity=".6">${ridge}</g>
+  </g>
+  <rect x="2.5" y="2.5" width="395" height="251" rx="11.5" fill="none" stroke="${dark?'#55555a':'#fff'}" stroke-opacity="${dark?1:.7}"/>
+  <rect x="4" y="4" width="392" height="248" rx="10" fill="none" stroke="#000" stroke-opacity=".5"/>
+  <g clip-path="url(#cLab)">${lab}${mode==='cover'?'':'<rect x="22" y="16" width="356" height="156" fill="url(#pWear)" opacity=".28"/>'}<rect x="22" y="16" width="356" height="156" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2"/></g>
+  <rect x="110" y="92" width="180" height="62" rx="31" fill="#0b0b0b" stroke="#000" stroke-width="2"${WS}/>
+  ${layered?'':winG}
+  <rect x="113" y="95" width="174" height="56" rx="28" fill="none" stroke="#fff" stroke-opacity=".1"${WS}/>
+  <path d="M74 254 L94 198 L306 198 L326 254 Z" fill="${dark?'#141415':'#cfcabf'}"/><path d="M74 254 L94 198 L306 198 L326 254" fill="none" stroke="${dark?'#3c3c40':'#ffffff'}" stroke-opacity=".8" stroke-width=".8"/>
+  <g fill="#000"><circle cx="118" cy="234" r="5.5"/><circle cx="282" cy="234" r="5.5"/><rect x="152" y="222" width="12" height="10" rx="2"/><rect x="236" y="222" width="12" height="10" rx="2"/><rect x="186" y="226" width="28" height="14" rx="3"/></g>
+  ${screw(13,13,20)}${screw(387,13,70)}${screw(13,243,110)}${screw(387,243,40)}${screw(200,210,15)}
+  ${mode==='cover'?'':`<rect x="2" y="2" width="396" height="252" rx="12" fill="url(#pScratch)" opacity="${big?.5:.25}" style="mix-blend-mode:screen"/>`}
+  <rect x="2" y="2" width="396" height="252" rx="12" fill="url(#gGlare)" opacity=".5"/>
+  ${big||mode==='cover'?`<rect x="3.5" y="3.5" width="393" height="249" rx="11" fill="none" stroke="url(#gBevel)" stroke-width="5"/>
+  <rect x="22" y="16" width="356" height="156" rx="6" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="4" filter="url(#fSoft)"/>
+  <rect x="110" y="92" width="180" height="62" rx="31" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1" transform="translate(0 1.2) translate(200 123) scale(1.45) translate(-200 -123)"/>`:''}
+  ${big?mechFront():''}`;
+  if(!layered)return `<svg viewBox="0 0 400 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${title} 카세트테이프">${body}</svg>`;
+  return `${big?'<div class="shd"></div>':''}${open}${body}</svg>${open}${winG}${big?mechMoving():''}</svg>${mode==='cover'?open+coverGlass()+'</svg>':''}`}
+/* 열린 데크의 기계부 (카세트 좌표계) */
+function mechBack(){
+  const rib=Array.from({length:9},(_,i)=>`<rect x="${-14+i*50}" y="268" width="30" height="3" rx="1.5" fill="#000" opacity=".6"/><rect x="${-14+i*50}" y="267" width="30" height="1" fill="#fff" opacity=".08"/>`).join('');
+  return`<rect x="-26" y="-22" width="452" height="306" rx="16" fill="url(#gPlate)" stroke="#000" stroke-width="2"/>
+  <rect x="-24" y="-20" width="448" height="302" rx="15" fill="url(#pGrain)" opacity=".5"/>
+  <rect x="-14" y="-10" width="428" height="276" rx="12" fill="#09090a" opacity=".85"/>
+  <rect x="-14" y="-10" width="428" height="276" rx="12" fill="none" stroke="#000" stroke-width="6" opacity=".6" filter="url(#fSoft)"/>
+  ${rib}
+  <rect x="0" y="6" width="400" height="256" rx="14" fill="#000" opacity=".75" filter="url(#fSoft)"/>
+  <g filter="url(#fDrop)"><path d="M48 -18 h48 l-7 18 h-34z" fill="url(#gCyl)"/><path d="M304 -18 h48 l-7 18 h-34z" fill="url(#gCyl)"/></g>
+  ${[30,370].map(x=>`<g transform="translate(${x} -9)"><circle r="4" fill="url(#gScrew)"/><path d="M-2.4 0H2.4" stroke="#222"/></g>`).join('')}`}
+function mechMoving(){
+  const gear=(cx,cy,r,n)=>`<circle cx="${cx+1.2}" cy="${cy+2.4}" r="${r+3}" fill="#000" opacity=".55"/><g transform="translate(${cx} ${cy})"><g class="hb">
+    ${Array.from({length:n},(_,i)=>`<path d="M-1.9 ${-r-3.4} h3.8 l.8 3.6 h-5.4z" fill="url(#gCyl)" transform="rotate(${i*360/n})"/>`).join('')}
+    <circle r="${r}" fill="url(#gGear)" stroke="#3a3a3e" stroke-width=".6"/><circle r="${r*.62}" fill="none" stroke="#000" stroke-opacity=".35"/>
+    ${[0,120,240].map(a=>`<circle cx="0" cy="${-r*.45}" r="${r*.13}" fill="#2a2a2e" transform="rotate(${a})"/>`).join('')}
+    <circle r="${r*.25}" fill="#1a1a1c"/><circle r="${r*.12}" fill="url(#gChrome)"/></g></g>`;
+  return`<circle cx="283.5" cy="268" r="12.5" fill="#000" opacity=".55"/>
+  <g transform="translate(282 265.5)"><g class="hb"><circle r="11.5" fill="url(#gRoller)"/>
+    ${Array.from({length:12},(_,i)=>`<line x1="0" y1="-11" x2="0" y2="-8.5" stroke="#000" stroke-opacity=".5" transform="rotate(${i*30})"/>`).join('')}
+    <circle r="4.6" fill="url(#gChrome)" stroke="#111" stroke-width=".5"/><circle r="1.6" fill="#222"/><rect x="-.7" y="-10.6" width="1.4" height="4" fill="#6a6a6e"/></g>
+    <circle r="11.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.2" stroke-dasharray="14 60" transform="rotate(-130)"/></g>
+  ${gear(76,278,10,14)}${gear(99,286,6,10)}`}
+function mechFront(){
+  // 카세트 앞쪽 가장자리(y=254)를 따라 노출된 테이프 띠에 헤드·롤러가 바깥에서 맞닿는다 (카세트 위로 올라오지 않음)
+  const post=(x,y,r)=>`<ellipse cx="${x+1}" cy="${y+3}" rx="${r+1.4}" ry="${r*.8}" fill="#000" opacity=".5"/><rect x="${x-r}" y="${y-4}" width="${r*2}" height="7" fill="url(#gCyl)"/><ellipse cx="${x}" cy="${y-4}" rx="${r}" ry="${r*.55}" fill="url(#gTop)"/>`;
+  const scr=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="4.4" fill="#000" opacity=".5" cy="1"/><circle r="4.2" fill="url(#gScrew)"/><path d="M-2.6 0H2.6" stroke="#222" stroke-width="1"/></g>`;
+  const head=(x,w,y,h,gap)=>`<g filter="url(#fDrop)">
+    <path d="M${x} ${y+4} Q${x+w/2} ${y-2.2} ${x+w} ${y+4} L${x+w} ${y+h} L${x} ${y+h} Z" fill="url(#gCyl)"/>
+    <path d="M${x+1.5} ${y+3.6} Q${x+w/2} ${y-1.2} ${x+w-1.5} ${y+3.6}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1"/>
+    <rect x="${x-2}" y="${y+h-6}" width="${w+4}" height="6" rx="1.2" fill="#3a3a3f"/></g>
+    ${gap?`<rect x="${x+w/2-1.1}" y="${y-1}" width="2.2" height="8" fill="#151515"/>`:''}`;
+  return`<g filter="url(#fDrop)"><rect x="36" y="262" width="328" height="40" rx="6" fill="url(#gPlate)" stroke="#000"/></g>
+  <rect x="36" y="262" width="328" height="40" rx="6" fill="url(#pGrain)" opacity=".5"/>
+  <rect x="38" y="263" width="324" height="1.4" rx=".7" fill="#fff" opacity=".22"/>
+  ${scr(50,292)}${scr(350,292)}
+  <path d="M192 280 C188 292 170 296 150 298" stroke="#b8341e" stroke-width="1.4" fill="none"/><path d="M197 280 C197 294 186 298 162 300" stroke="#e8e4da" stroke-width="1.4" fill="none"/><path d="M203 280 C205 294 222 298 240 300" stroke="#111" stroke-width="1.6" fill="none"/><path d="M208 280 C212 292 230 296 250 298" stroke="#2e6b55" stroke-width="1.4" fill="none"/>
+  <!-- 카세트 앞 가장자리로 지나가는 테이프 -->
+  <rect x="100" y="250.6" width="200" height="3" fill="#4a3324"/><rect x="100" y="250.6" width="200" height=".8" fill="#c79a6a" opacity=".55"/>
+  ${post(118,252,2.6)}${post(256,252,2.4)}
+  ${head(147,16,254,22,false)}${head(182,36,254,26,true)}
+  <circle cx="282" cy="249.5" r="2.6" fill="url(#gChrome)" stroke="#111" stroke-width=".5"/>
+  <g filter="url(#fDrop)"><path d="M282 266 L338 288" stroke="url(#gCyl)" stroke-width="6" stroke-linecap="round"/><circle cx="338" cy="288" r="5" fill="url(#gGear)" stroke="#222"/></g>
+  <text x="112" y="300" font-family="Barlow Condensed,sans-serif" font-size="6.5" letter-spacing="1.6" fill="#9a9aa0" opacity=".8">ERASE · PLAY HEAD · CAPSTAN 4.76 cm/s</text>`}
+/* 접은 화면: 플레이어 커버 (창 구멍만 투명) */
+function coverGlass(){return''} // 커버는 맑은 아크릴: 테이프 전체가 보이고, 반사광은 CSS(.wk-glass)로 얹는다
+/* 처음 켰을 때 들어 있는 빨간 테이프 */
+const INTRO={id:'intro',kind:'intro',title:'SELECT A TAPE',artist:'C-60 · SIDE A · NORMAL',tpl:'color',c1:'#d32f27',c2:'#141414',art:''};
+function showIdle(){setMeterColor(INTRO.c1);$('coverTape').innerHTML=tapeSVG(INTRO,'cover');$('bigwrap').innerHTML=tapeSVG(INTRO,'big');$('deckEmpty').style.display='none';
+  animEls=[$('coverTape'),$('bigwrap')].map(c=>({pk1:[...c.querySelectorAll('.pk1')],pk2:[...c.querySelectorAll('.pk2')],hb:[...c.querySelectorAll('.hb')]}));layoutBig()}
+function emptyCover(){const sp=cx=>`<g transform="translate(${cx} 123)"><circle r="16" fill="#151517"/><g fill="url(#gChrome)">${[0,60,120,180,240,300].map(a=>`<rect x="-2" y="-9" width="4" height="6" transform="rotate(${a})"/>`).join('')}</g><circle r="4" fill="url(#gChrome)"/></g>`;
+  return`<svg viewBox="0 0 400 256" style="overflow:visible"><rect x="-100" y="-60" width="600" height="380" fill="#101012"/><rect x="-100" y="-60" width="600" height="380" fill="url(#pGrain)" opacity=".5"/>${sp(150)}${sp(250)}${coverGlass()}</svg>`}
+
+/* ───────── 데모 테이프 (Spotify 연결 전) ───────── */
+function demoArt(seed,c1,c2){const s=300,c=mk(s,s),x=c.getContext('2d');let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  const g=x.createLinearGradient(0,0,0,s);g.addColorStop(0,c2);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(0,0,s,s);
+  const k=seed%3;
+  if(k===0){x.fillStyle=mix(c1,'#fff8e0',.5);x.beginPath();x.arc(s*.5,s*.62,s*.26,0,7);x.fill();x.fillStyle=c2;for(let i=0;i<7;i++)x.fillRect(0,s*.6+i*12,s,4+i)}
+  else if(k===1){for(let i=0;i<14;i++){x.strokeStyle=`rgba(255,255,255,${.1+rnd()*.3})`;x.lineWidth=2+rnd()*10;x.beginPath();x.moveTo(rnd()*s,0);x.lineTo(rnd()*s,s);x.stroke()}}
+  else{for(let i=0;i<10;i++){x.fillStyle=i%2?c2:mix(c1,'#ffffff',.3);x.globalAlpha=.6;x.beginPath();x.arc(rnd()*s,rnd()*s,20+rnd()*70,0,7);x.fill()}x.globalAlpha=1}
+  noise(x,s,s,30);return c.toDataURL('image/jpeg',.85)}
+const DEMOS=[['새벽 드라이브','데모 · City Night'],['Beach Vibes','데모 · Summer'],['비 오는 오후','데모 · Lo-fi'],['Jazz 1960','데모 · Quartet'],['쉼표 하나','데모 · Ambient'],['ROCK ME UP','데모 · Garage'],['La Foule','데모 · Chanson'],['Love Pop','데모 · K-Pop']];
+const demoTapes=()=>DEMOS.map(([title,artist],i)=>{const[c1,c2]=PAL[i%PAL.length];return{id:'demo'+i,kind:'album',demo:true,title,artist,c1,c2,tpl:TPL[i%5],art:demoArt(i*7919+11,c1,c2)}});
+
+/* ───────── Spotify ───────── */
+const SP={cid:store.get('cid',''),tok:store.get('tok',null),user:store.get('user',null),sdk:null,device:null,
+ redirect:location.origin+location.pathname,
+ async login(){const ver=[...crypto.getRandomValues(new Uint8Array(48))].map(b=>('0'+(b%36).toString(36)).slice(-1)).join('')+'NT';
+   const dg=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver));const ch=btoa(String.fromCharCode(...new Uint8Array(dg))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+   store.set('ver',ver);const sc='user-library-read playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state user-read-currently-playing streaming user-read-private user-read-email';
+   location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:this.cid,response_type:'code',redirect_uri:this.redirect,code_challenge_method:'S256',code_challenge:ch,scope:sc})},
+ async token(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:this.cid,...body})});
+   if(!r.ok)throw new Error('token '+r.status);const j=await r.json();this.tok={a:j.access_token,r:j.refresh_token||this.tok?.r,e:Date.now()+(j.expires_in-60)*1000};store.set('tok',this.tok);return this.tok.a},
+ async access(){if(!this.tok)return null;if(Date.now()<this.tok.e)return this.tok.a;try{return await this.token({grant_type:'refresh_token',refresh_token:this.tok.r})}catch(e){this.logout();return null}},
+ async api(path,opt={}){const a=await this.access();if(!a)throw new Error('no-auth');
+   const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+a,'Content-Type':'application/json',...(opt.headers||{})}});
+   if(r.status===204||r.status===202)return null;const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+   if(!r.ok){const e=new Error(j?.error?.message||('HTTP '+r.status));e.status=r.status;e.reason=j?.error?.reason;throw e}return j},
+ logout(){this.tok=null;this.user=null;store.del('tok');store.del('user');try{this.sdk&&this.sdk.disconnect()}catch(e){}this.sdk=null;this.device=null}};
+
+async function handleCallback(){const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;
+  history.replaceState(null,'',SP.redirect);if(q.has('error')){toast('Spotify 로그인이 취소됐어요');return}
+  try{await SP.token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:SP.redirect,code_verifier:store.get('ver','')});toast('Spotify에 연결됐어요')}catch(e){toast('로그인을 마치지 못했어요. Client ID와 Redirect URI를 확인해 주세요')}}
+
+async function pageAll(path,max){let out=[],url=path;while(url&&out.length<max){const j=await SP.api(url);out=out.concat(j.items||[]);url=j.next?j.next.replace('https://api.spotify.com/v1',''):null}return out}
+async function loadSpotify(){
+  if(!SP.tok)return;
+  try{SP.user=await SP.api('/me');store.set('user',SP.user)}catch(e){if(e.message==='no-auth')return;toast('Spotify 정보를 못 불러왔어요: '+e.message);return}
+  let list=[];
+  try{(await pageAll('/me/albums?limit=50',200)).forEach(({album:a})=>a&&list.push({id:a.id,uri:a.uri,kind:'album',title:a.name,artist:(a.artists||[]).map(x=>x.name).join(', '),art:a.images?.[0]?.url||''}))}catch(e){}
+  try{(await pageAll('/me/playlists?limit=50',200)).forEach(p=>p&&list.push({id:p.id,uri:p.uri,kind:'playlist',title:p.name,artist:p.owner?.display_name||'플레이리스트',art:p.images?.[0]?.url||''}))}catch(e){}
+  if(!list.length){toast('저장한 앨범이나 플레이리스트가 없어요');return}
+  const cache=store.get('colors',{});
+  spTapes=list.map(t=>{const h=hash(t.id),c=cache[t.id];const[p1,p2]=PAL[h%PAL.length];return{...t,tpl:TPL[h%5],c1:c?.c1||p1,c2:c?.c2||p2}});
+  rebuild();store.set('tapes',spTapes);renderShelf();updateSettings();
+  for(const t of spTapes){if(cache[t.id])continue;const c=await extract(t.art);if(c){let{c1,c2}=c;if(Math.abs(lum(c1)-lum(c2))<.18)c2=lum(c1)>.5?mix(c2,'#000000',.55):mix(c2,'#ffffff',.6);
+    cache[t.id]={c1,c2};t.c1=c1;t.c2=c2}}
+  store.set('colors',cache);store.set('tapes',spTapes.map(({tracks,...x})=>x));renderShelf();if(cur&&cur.kind!=='radio')renderDecks(false);
+  initSDK();}
+
+function initSDK(){
+  if(SP.sdk||!SP.tok||window.top!==window)return;
+  window.onSpotifyWebPlaybackSDKReady=()=>{try{
+    const p=new Spotify.Player({name:'NOIR TAPE',getOAuthToken:cb=>SP.access().then(a=>a&&cb(a)),volume:+$('vol').value/100});
+    p.addListener('ready',({device_id})=>{SP.device=device_id});
+    p.addListener('not_ready',()=>{SP.device=null});
+    ['initialization_error','authentication_error','account_error','playback_error'].forEach(ev=>p.addListener(ev,()=>{SP.device=null}));
+    p.addListener('player_state_changed',s=>{if(!s||P.src!=='spotify')return;const tr=s.track_window?.current_track;applyState({playing:!s.paused,pos:s.position,dur:s.duration,name:tr?.name,artist:(tr?.artists||[]).map(a=>a.name).join(', '),uri:tr?.uri})});
+    p.connect();SP.sdk=p}catch(e){}};
+  const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';sc.async=true;document.head.appendChild(sc)}
+
+/* ───────── 재생 상태 ───────── */
+let spTapes=[],amTapes=[],myTapes=[],arTapes=[],tapes=[],cur=null,tab='archive';
+const P={src:'none',playing:false,pos:0,dur:0,at:performance.now(),name:'',artist:'',remote:false,ti:0,uri:''};
+function applyState(s){P.playing=s.playing;P.pos=s.pos;P.dur=s.dur||P.dur;P.at=performance.now();if(s.name){P.name=s.name;P.artist=s.artist}
+  if(s.uri&&cur?.tracks){const k=cur.tracks.findIndex(x=>x.uri===s.uri);if(k>=0)P.ti=k}updateNow();renderJ()}
+const posNow=()=>{const v=P.pos+(P.playing?performance.now()-P.at:0);return P.dur?Math.min(P.dur,v):v};
+function rebuild(){tapes=[...myTapes,...spTapes,...amTapes,...(arTapes.length?arTapes:demoTapes().map(t=>({...t,kind:'archive'})))]}
+const audio=new Audio();audio.preload='none';
+const isAudio=()=>P.src==='archive'||P.src==='radio';
+audio.addEventListener('timeupdate',()=>{if(!isAudio())return;P.pos=audio.currentTime*1000;P.dur=P.src==='radio'||!isFinite(audio.duration)?0:audio.duration*1000;P.at=performance.now()});
+audio.addEventListener('playing',()=>{if(!isAudio())return;P.playing=true;P.at=performance.now();updateNow()});
+audio.addEventListener('pause',()=>{if(!isAudio())return;P.pos=audio.currentTime*1000;P.playing=false;updateNow()});
+audio.addEventListener('ended',()=>{if(P.src==='archive')playTrack(P.ti+1)});
+audio.addEventListener('error',()=>{if(!isAudio()||!audio.getAttribute('src'))return;toast(P.src==='radio'?'이 방송국은 지금 연결되지 않아요':'이 곡을 재생하지 못했어요');P.playing=false;updateNow()});
+function setVol(){const v=+$('vol').value/100;try{audio.volume=Math.max(0,Math.min(1,v*(P.src==='radio'?RD.gainA:1)))}catch(e){}}
+
+/* Spotify 재생 */
+async function spotifyPlay(t,i){
+  const body=JSON.stringify(i>=0&&t.tracks?.length?{context_uri:t.uri,offset:{position:i}}:{context_uri:t.uri});
+  if(SP.device){try{if(SP.sdk&&SP.sdk.activateElement)await SP.sdk.activateElement();await SP.api('/me/player/play?device_id='+SP.device,{method:'PUT',body});P.remote=false;return true}catch(e){}}
+  try{const d=(await SP.api('/me/player/devices'))?.devices||[];const dev=d.find(x=>x.is_active)||d.find(x=>x.type==='Smartphone')||d[0];
+    if(!dev){toast('기기를 찾지 못했어요. 폰에서 Spotify 앱을 한 번 열어 주세요');return false}
+    await SP.api('/me/player/play?device_id='+dev.id,{method:'PUT',body});P.remote=true;poll(true);return true}
+  catch(e){toast(e.status===403?'Spotify 프리미엄 계정이 있어야 재생할 수 있어요':'재생하지 못했어요: '+e.message);return false}}
+let pollT=null;
+async function poll(soon){clearTimeout(pollT);if(!SP.tok||P.src!=='spotify')return;
+  if(!soon&&P.remote){try{const s=await SP.api('/me/player');if(s&&s.item)applyState({playing:s.is_playing,pos:s.progress_ms,dur:s.item.duration_ms,name:s.item.name,artist:(s.item.artists||[]).map(a=>a.name).join(', '),uri:s.item.uri})}catch(e){}}
+  pollT=setTimeout(()=>poll(false),soon?800:2000)}
+
+/* 다른 소리 끄기 */
+async function stopOthers(next){
+  if(P.src==='apple'&&next!=='apple'){try{AM.mk&&AM.mk.pause()}catch(e){}}
+  if(P.src==='spotify'&&next!=='spotify'&&P.playing){try{if(!P.remote&&SP.sdk)await SP.sdk.pause();else await SP.api('/me/player/pause',{method:'PUT'})}catch(e){}}
+  if(isAudio()&&next!==P.src){audio.pause()}
+  if(next!=='radio'){RD.on=false;document.body.classList.remove('radio-on');staticLevel(0)}
+  P.playing=false;}
+
+/* 곡 목록 가져오기 */
+const DEMO_TR=['오프닝','밤의 도시','창가에서','느린 커브','라디오 소리','비 냄새','마지막 정류장','앙코르'];
+async function getTracks(t){
+  if(t.tracks)return t.tracks;
+  if(t.demo){t.tracks=DEMO_TR.map((n,i)=>({title:n,dur:150000+((hash(t.id+i)%120)*1000)}));return t.tracks}
+  if(t.kind==='mine')return t.tracks;
+  if(t.kind==='archive'){const j=await fetch('https://archive.org/metadata/'+encodeURIComponent(t.ia)).then(r=>r.json());
+    let fs=(j.files||[]).filter(f=>/mp3$/i.test(f.name||'')||/MP3/i.test(f.format||''));
+    const vbr=fs.filter(f=>/VBR MP3/i.test(f.format||''));if(vbr.length)fs=vbr;
+    const num=f=>parseInt(String(f.track||'').split('/')[0],10);
+    fs.sort((a,b)=>(num(a)||999)-(num(b)||999)||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+    const len=v=>{if(!v)return 0;if(String(v).includes(':')){return String(v).split(':').reduce((a,x)=>a*60+(+x||0),0)*1000}return(+v||0)*1000};
+    t.tracks=fs.slice(0,80).map(f=>({title:f.title||String(f.name).replace(/\.[^.]+$/,'').split('/').pop(),dur:len(f.length),url:'https://archive.org/download/'+encodeURIComponent(t.ia)+'/'+String(f.name).split('/').map(encodeURIComponent).join('/')}));
+    if(!t.tracks.length)throw new Error('재생할 수 있는 음원이 없어요');return t.tracks}
+  if(t.am)return amTracks(t);
+  if(t.kind==='album'){const out=await pageAll('/albums/'+t.id+'/tracks?limit=50',200);t.tracks=out.map(x=>({title:x.name,dur:x.duration_ms,uri:x.uri,artist:(x.artists||[]).map(a=>a.name).join(', ')}));return t.tracks}
+  if(t.kind==='playlist'){try{const out=await pageAll('/playlists/'+t.id+'/items?limit=50',200);t.tracks=out.map(x=>x.item||x.track).filter(Boolean).map(x=>({title:x.name,dur:x.duration_ms,uri:x.uri,artist:(x.artists||[]).map(a=>a.name).join(', ')}))}
+    catch(e){t.tracks=[];t.noList=true}return t.tracks}
+  return []}
+
+/* 테이프 넣기 + 곡 고르기 */
+let jTape=null,jState='';
+async function insertTape(i,trackIdx=0,noList=false){
+  const t=tapes[i];if(!t)return;
+  await stopOthers(t.demo?'demo':t.kind==='archive'||t.kind==='mine'?'archive':t.am?'apple':'spotify');
+  const changed=cur!==t;cur=t;lastTape=t;if(view!=='tape')setView('tape');P.ti=trackIdx;P.name=t.title;P.artist=t.artist;P.pos=0;P.dur=0;P.at=performance.now();
+  if(changed)renderDecks(true);renderShelf();if(!noList)openJ(t);updateNow();
+  if(t.am&&!AM.mk){$('amDlg').classList.add('show');return}
+  if(!t.demo&&t.kind!=='archive'&&t.kind!=='mine'&&!t.am&&!SP.tok){openSettings();return}
+  try{await getTracks(t)}catch(e){jState='err:'+e.message}
+  renderJ();playTrack(trackIdx)}
+async function playTrack(i){
+  const t=cur;if(!t)return;const tr=t.tracks||[];
+  if(tr.length&&(i<0||i>=tr.length)){if(i>=tr.length){P.playing=false;updateNow()}return}
+  P.ti=Math.max(0,i);const x=tr[P.ti];
+  if(t.demo){P.src='demo';P.dur=x.dur;P.pos=0;P.at=performance.now();P.playing=true;P.name=x.title;P.artist=t.title+' · '+t.artist}
+  else if(t.kind==='archive'||t.kind==='mine'){P.src='archive';audio.src=x.url;setVol();P.name=x.title;P.artist=t.title+(t.artist?' · '+t.artist:'');P.pos=0;P.dur=x.dur||0;P.at=performance.now();
+    audio.play().catch(()=>{toast('재생 버튼을 한 번 더 눌러 주세요')})}
+  else if(t.am){P.src='apple';if(x){P.name=x.title;P.artist=x.artist||t.artist;P.dur=x.dur}await amPlay(t,P.ti)}
+  else{P.src='spotify';if(x){P.name=x.title;P.artist=x.artist||t.artist;P.dur=x.dur}const ok=await spotifyPlay(t,tr.length?P.ti:-1);if(ok){P.playing=true;P.pos=0;P.at=performance.now()}}
+  updateNow();renderJ();mediaMeta()}
+async function act(a){
+  if(a==='none')return;
+  if(P.src==='radio'){if(a==='toggle'){if(P.playing){audio.pause();staticLevel(0);P.playing=false}else{RD.on=true;tune(RD.f,true)}updateNow()}else stepStation(a==='next'?1:-1);return}
+  if(!cur){if(tapes.length)insertTape(0);return}
+  if(P.src==='demo'){
+    if(a==='toggle'){P.pos=posNow();P.playing=!P.playing;P.at=performance.now();updateNow()}else playTrack(P.ti+(a==='next'?1:-1));return}
+  if(P.src==='apple'){const m=AM.mk;if(!m)return;try{if(a==='toggle'){m.isPlaying?m.pause():await m.play()}else if(a==='next')await m.skipToNextItem();else await m.skipToPreviousItem()}catch(e){toast('조작하지 못했어요')}return}
+  if(P.src==='archive'){if(a==='toggle'){audio.paused?audio.play().catch(()=>{}):audio.pause()}else playTrack(P.ti+(a==='next'?1:-1));return}
+  try{
+    if(a==='toggle'){
+      if(!P.remote&&SP.sdk){await SP.sdk.togglePlay()}else{await SP.api('/me/player/'+(P.playing?'pause':'play'),{method:'PUT'})}
+      P.pos=posNow();P.playing=!P.playing;P.at=performance.now()}
+    else if(!P.remote&&SP.sdk){await(a==='next'?SP.sdk.nextTrack():SP.sdk.previousTrack())}
+    else await SP.api('/me/player/'+(a==='next'?'next':'previous'),{method:'POST'});
+    updateNow();poll(true)}
+  catch(e){toast(e.status===404?'재생 중인 기기가 없어요. 테이프를 다시 눌러 주세요':'조작하지 못했어요: '+e.message)}}
+$$('[data-act]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.act==='stop'?(P.playing?'toggle':'none'):b.dataset.act)));
+$('wkWin').addEventListener('click',()=>act('toggle'));
+let volT;$('vol').oninput=e=>{const v=+e.target.value;store.set('vol',v);setVol();clearTimeout(volT);volT=setTimeout(()=>{if(P.src!=='spotify')return;if(!P.remote&&SP.sdk)SP.sdk.setVolume(v/100).catch(()=>{});else SP.api('/me/player/volume?volume_percent='+v,{method:'PUT'}).catch(()=>{})},250)};
+$('vol').value=store.get('vol',70);
+function mediaMeta(){if(!('mediaSession' in navigator))return;try{const ms=navigator.mediaSession;ms.metadata=new MediaMetadata({title:P.name||'NOIR TAPE',artist:P.artist||'',album:cur?.title||'',artwork:cur?.art?[{src:cur.art,sizes:'512x512'}]:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  ms.setActionHandler('play',()=>{if(!P.playing)act('toggle')});ms.setActionHandler('pause',()=>{if(P.playing)act('toggle')});ms.setActionHandler('nexttrack',()=>act('next'));ms.setActionHandler('previoustrack',()=>act('prev'))}catch(e){}}
+
+function updateNow(){
+  const n=P.name||cur?.title||'테이프를 골라주세요',a=cur?(P.artist||cur.artist):'';
+  mq($('oTitle'),n);document.body.classList.toggle('lit',P.playing);$('oArtist').textContent=cur?a:'왼쪽 선반에서 테이프를 누르면 오른쪽 데크에 들어가요';
+  $$('.pi').forEach(s=>s.innerHTML=P.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5v14l12-7z"/>');$$('.pl').forEach(s=>s.textContent=P.playing?'PAUSE':'PLAY');
+  $$('[data-act=toggle]').forEach(b=>b.classList.toggle('down',P.playing&&b.classList.contains('key')));syncFn()}
+
+/* J카드(곡 목록) */
+function openJ(t){jTape=t;jState=t.tracks?'':'loading';$('jcard').classList.add('show');renderJ()}
+function closeJ(){$('jcard').classList.remove('show');jTape=null}
+function renderJ(){
+  const el=$('jcard');if(!jTape||!el.classList.contains('show'))return;const t=jTape,tr=t.tracks||[];
+  const head=`<div class="jc-head"><div class="art" style="${t.art?`background-image:url('${esc(t.art)}')`:`background:${t.c1}`}"></div><div><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.kind==='archive'?' · INTERNET ARCHIVE':''}</span></div><button class="jc-x" id="jcX" aria-label="곡 목록 닫기">✕</button></div>`;
+  let body='';
+  if(!tr.length){body=`<p class="jc-msg">${jState.startsWith('err:')?'곡 목록을 불러오지 못했어요. '+esc(jState.slice(4)):t.noList?'이 플레이리스트는 Spotify 정책상 곡 목록을 볼 수 없어요. 재생과 이전·다음 곡은 그대로 쓸 수 있어요.':'곡 목록을 불러오는 중…'}</p>`}
+  else{const half=Math.ceil(tr.length/2);
+    body=tr.map((x,i)=>`${i===0?'<div class="jc-side">SIDE A</div>':''}${i===half?'<div class="jc-side">SIDE B</div>':''}<button class="tr${cur===t&&P.ti===i?' now':''}" data-tr="${i}"><i>${i<half?'A':'B'}${(i<half?i:i-half)+1}</i><b>${esc(x.title)}</b><small>${x.dur?fmt(x.dur):''}</small></button>`).join('')}
+  el.innerHTML=head+`<div class="jc-list">${body}</div>`;$('jcX').onclick=closeJ}
+function backToPlayer(){closeJ();$('sheet').classList.remove('show')}
+$('jcard').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const i=+b.dataset.tr;
+  if(cur!==jTape){const k=tapes.indexOf(jTape);backToPlayer();if(k>=0)insertTape(k,i,true);return}backToPlayer();playTrack(i)});
+
+/* 인터넷 아카이브 */
+const FREE='(licenseurl:(*creativecommons.org*) OR licenseurl:(*publicdomain*) OR collection:(netlabels) OR collection:(jamendo-albums))';
+const G=(k,name,label,subj)=>({k,name,label,q:`subject:(${subj}) AND mediatype:(audio) AND ${FREE}`});
+const IA_CATS=[
+ {k:'classic',name:'CLASSIC',label:'클래식 · 퍼블릭 도메인',q:'collection:(musopen) AND mediatype:(audio)'},
+ G('rock','ROCK','록 · CC','rock OR "hard rock" OR "garage rock"'),
+ G('metal','METAL','메탈 · CC','metal OR "heavy metal" OR "black metal" OR "death metal" OR doom'),
+ G('punk','PUNK','펑크 · CC','punk OR hardcore OR grunge'),
+ G('indie','INDIE','인디 · CC','indie OR "indie rock" OR shoegaze OR "post-rock"'),
+ G('jazz','JAZZ','재즈 · CC','jazz OR swing OR bebop'),
+ G('blues','BLUES','블루스 · CC','blues OR "delta blues" OR soul OR funk'),
+ G('hiphop','HIP-HOP','힙합 · CC','"hip hop" OR hiphop OR rap OR boombap'),
+ G('electronic','ELECTRO','일렉트로닉 · CC','electronic OR techno OR house OR synthwave'),
+ G('chiptune','8-BIT','칩튠 · CC','chiptune OR 8bit OR "8-bit"'),
+ G('ambient','AMBIENT','앰비언트 · CC','ambient OR drone OR "new age"'),
+ G('lofi','LO-FI','로파이 · CC','lofi OR "lo-fi" OR chillout OR downtempo'),
+ G('japan','JAPAN','일본 · CC','japanese OR japan OR "j-pop" OR "j-rock" OR "city pop" OR enka'),
+ G('china','CHINA','중국 · CC','chinese OR china OR mandarin OR guzheng OR erhu OR cantonese'),
+ G('korea','KOREA','한국 · CC','korean OR korea OR "k-pop" OR "k-indie" OR gugak'),
+ G('asia','ASIA','아시아 · CC','asian OR thai OR vietnamese OR indonesian OR indian'),
+ G('world','WORLD','월드 · CC','world OR african OR latin OR reggae OR celtic'),
+ G('folk','FOLK','포크 · CC','folk OR acoustic OR singer-songwriter'),
+ {k:'classic',name:'CLASSIC',label:'클래식 · 퍼블릭 도메인',q:'collection:(musopen) AND mediatype:(audio)'},
+ G('soundtrack','OST','영화음악 · CC','soundtrack OR cinematic OR score OR orchestral'),
+ {k:'netlabel',name:'NETLABEL',label:'넷레이블 · CC',q:'collection:(netlabels) AND mediatype:(audio)'}];
+let iaCat=store.get('iacat','rock');if(!IA_CATS.find(c=>c.k===iaCat))iaCat='rock';
+function iaTape(d,label){const id='ia:'+d.identifier,h=hash(id),[c1,c2]=PAL[h%PAL.length];
+  return{id,ia:d.identifier,kind:'archive',title:String(Array.isArray(d.title)?d.title[0]:d.title||d.identifier),artist:String((Array.isArray(d.creator)?d.creator[0]:d.creator)||label),tpl:TPL[h%5],c1,c2,art:'https://archive.org/services/img/'+encodeURIComponent(d.identifier)}}
+async function iaSearch(q,rows){const u='https://archive.org/advancedsearch.php?'+new URLSearchParams({q,'fl[]':'identifier',rows:String(rows),page:'1',output:'json','sort[]':'downloads desc'});
+  const u2=u+'&fl[]=title&fl[]=creator';const j=await fetch(u2).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});return j.response?.docs||[]}
+async function loadArchive(query){
+  try{let list=[];
+    if(query){(await iaSearch(`(${query}) AND mediatype:(audio) AND (${FREE} OR collection:(musopen))`,36)).forEach(d=>list.push(iaTape(d,'CC · 아카이브')))}
+    else{const c=IA_CATS.find(x=>x.k===iaCat)||IA_CATS[0];(await iaSearch(c.q,36)).forEach(d=>list.push(iaTape(d,c.label)))}
+    if(!list.length){toast('검색 결과가 없어요');return}
+    arTapes=list;store.set('ia',arTapes.map(({tracks,...x})=>x));rebuild();renderShelf()}
+  catch(e){toast('아카이브에 연결하지 못했어요. 지금은 데모 테이프를 보여줘요')}}
+function renderCats(){const h=`<div class="cats" role="group" aria-label="아카이브 분류">${IA_CATS.map(c=>`<button data-cat="${c.k}" aria-pressed="${c.k===iaCat}">${c.name}</button>`).join('')}</div>
+`;
+  $('iaBar1').innerHTML=h;$('iaBar2').innerHTML=h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;iaCat=b.dataset.cat;store.set('iacat',iaCat);renderCats();closeJ();toast('아카이브에서 불러오는 중…');loadArchive('')});
+document.addEventListener('submit',e=>{if(!e.target.classList.contains('iaForm'))return;e.preventDefault();const q=e.target.querySelector('input').value.trim();if(!q)return;toast('아카이브에서 찾는 중…');loadArchive(q)});
+
+/* ───────── 아날로그 라디오 ───────── */
+const RB_HOSTS=['https://de1.api.radio-browser.info','https://fi1.api.radio-browser.info','https://de2.api.radio-browser.info','https://nl1.api.radio-browser.info'];
+const BANDS={
+ kr:{q:{countrycode:'KR'},name:'KOREA'},kpop:{q:{tag:'kpop'},name:'K-POP'},jp:{q:{countrycode:'JP'},name:'JAPAN'},jpop:{q:{tag:'jpop'},name:'J-POP'},
+ anime:{q:{tag:'anime'},name:'ANIME'},cn:{q:{countrycode:'CN'},name:'CHINA'},cpop:{q:{tag:'chinese'},name:'C-POP'},tw:{q:{countrycode:'TW'},name:'TAIWAN'},
+ rock:{q:{tag:'rock'},name:'ROCK'},metal:{q:{tag:'metal'},name:'METAL'},punk:{q:{tag:'punk'},name:'PUNK'},indie:{q:{tag:'indie'},name:'INDIE'},
+ jazz:{q:{tag:'jazz'},name:'JAZZ'},blues:{q:{tag:'blues'},name:'BLUES'},soul:{q:{tag:'soul'},name:'SOUL'},hiphop:{q:{tag:'hiphop'},name:'HIP-HOP'},
+ pop:{q:{tag:'pop'},name:'POP'},s80:{q:{tag:'80s'},name:"80's"},oldies:{q:{tag:'oldies'},name:'OLDIES'},citypop:{q:{tag:'city pop'},name:'CITY POP'},
+ lofi:{q:{tag:'lofi'},name:'LO-FI'},ambient:{q:{tag:'ambient'},name:'AMBIENT'},electronic:{q:{tag:'electronic'},name:'ELECTRO'},classical:{q:{tag:'classical'},name:'CLASSIC'},
+ latin:{q:{tag:'latin'},name:'LATIN'},reggae:{q:{tag:'reggae'},name:'REGGAE'},country:{q:{tag:'country'},name:'COUNTRY'},world:{q:{tag:'world music'},name:'WORLD'},
+ fr:{q:{countrycode:'FR'},name:'FRANCE'},uk:{q:{countrycode:'GB'},name:'UK'},us:{q:{countrycode:'US'},name:'USA'},br:{q:{countrycode:'BR'},name:'BRAZIL'}};
+function renderBands(){const h=Object.entries(BANDS).map(([k,v])=>`<button class="%c" data-band="${k}" aria-pressed="${k===RD.band}">${v.name}</button>`).join('');
+  $('bands1').innerHTML=h.replace(/%c/g,'band');$('presets2').innerHTML=h.replace(/%c/g,'preset');
+  const c=$('presets2'),p=c.querySelector('[aria-pressed=true]');if(p)c.scrollLeft=p.offsetLeft-c.clientWidth/2+p.offsetWidth/2}
+const FMIN=87.5,FMAX=108.5;
+const RD={band:store.get('band','kr'),st:[],f:store.get('freq',95.1),on:false,tuned:null,gainA:1,lockT:null,offT:null,host:null};
+async function rb(path){for(const h of(RD.host?[RD.host,...RB_HOSTS]:RB_HOSTS)){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
+  const r=await fetch(h+path,{signal:ctl.signal});clearTimeout(tm);if(r.ok){RD.host=h;return r.json()}}catch(e){}}throw new Error('radio')}
+function demoStations(band){const names={kr:['NOIR FM','서울 심야방송','한강 라디오','새벽 4시 FM','골목 레코드','청춘 다이얼'],jazz:['Blue Note Night','Smoky Lounge','Late Jazz','Bebop 24'],oldies:['Golden 60s','Jukebox AM','Retro Hits','Vinyl Days'],lofi:['Study Beats','Rainy Lo-fi','Chillhop Cafe'],classical:['Concert Hall','Baroque FM','Piano Classics'],pop:['Top 40','Pop Radio','Hit Parade']}[band]||[BANDS[band].name+' FM',BANDS[band].name+' 24',BANDS[band].name+' Classics',BANDS[band].name+' Night'];
+  return names.map((n,i)=>({id:'demo-'+band+i,name:n,info:'데모 방송 · 소리 없음',stream:null}))}
+function placeStations(list){const n=list.length;return list.map((x,i)=>({...x,f:Math.round((FMIN+1+(i+.5)*((FMAX-FMIN-2)/n)+((hash(x.id)%7)-3)*.03)*10)/10}))}
+async function loadBand(b,quiet){
+  if(!BANDS[b])b='kr';RD.band=b;store.set('band',b);renderBands();
+  const cache=store.get('rb-'+b,null);if(cache){RD.st=cache;drawDial();tune(RD.f,false)}
+  try{const q=new URLSearchParams({...BANDS[b].q,order:'clickcount',reverse:'true',limit:'60',hidebroken:'true',is_https:'true'});
+    const j=await rb('/json/stations/search?'+q);
+    const ok=j.filter(s=>(s.url_resolved||'').startsWith('https://')&&!+s.hls&&/mp3|aac/i.test(s.codec||'mp3')).slice(0,28)
+      .map(s=>({id:s.stationuuid,name:(s.name||'').trim().slice(0,40)||'무명 방송',info:[s.countrycode,(s.tags||'').split(',').slice(0,2).join(', ')].filter(Boolean).join(' · '),stream:s.url_resolved,fav:(s.favicon||'').startsWith('https://')?s.favicon:''}));
+    if(!ok.length)throw new Error('empty');RD.st=placeStations(ok);store.set('rb-'+b,RD.st)}
+  catch(e){if(!cache){RD.st=placeStations(demoStations(b));if(!quiet)toast('라디오 목록을 못 불러와서 데모 방송을 보여줘요')}}
+  drawDial();tune(RD.f,false)}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-band]');if(!x)return;staticInit();RD.on=true;loadBand(x.dataset.band).then(()=>{if(!(P.src==='radio'&&P.playing))stepStation(1)})});
+
+/* 눈금 그리기 */
+const DIALS=[['dial','dialSvg','needle'],['cdial','cdialSvg','cneedle']];
+const fx=(f,el)=>{const w=el.clientWidth,pad=22;return pad+(f-FMIN)/(FMAX-FMIN)*(w-pad*2)};
+const xf=(x,el)=>{const w=el.clientWidth,pad=22;return FMIN+(x-pad)/(w-pad*2)*(FMAX-FMIN)};
+function drawOne(d,svg){const W=d.clientWidth,H=d.clientHeight;if(!W)return;let g='';
+  for(let f=88;f<=108.001;f+=.2){const x=fx(f,d),major=Math.abs(f-Math.round(f/2)*2)<.01,mid=Math.abs(f-Math.round(f))<.01;
+    g+=`<line x1="${x.toFixed(1)}" y1="${H*.42}" x2="${x.toFixed(1)}" y2="${H*.42+(major?16:mid?10:5)}" stroke="#2a1f12" stroke-width="${major?1.4:.7}" opacity=".85"/>`;
+    if(major)g+=`<text x="${x.toFixed(1)}" y="${H*.36}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="${W<380?13:16}" fill="#2a1f12">${Math.round(f)}</text>`}
+  g+=`<text x="14" y="18" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="11" letter-spacing="2" fill="#5a3d1c">FM · MHz</text><text x="${W-14}" y="18" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="11" letter-spacing="2" fill="#5a3d1c">${BANDS[RD.band].name}</text>`;
+  g+=`<line x1="14" y1="${H*.42}" x2="${W-14}" y2="${H*.42}" stroke="#2a1f12" stroke-width="1"/>`;
+  const y0=H*.42+26;RD.st.forEach(s=>{const x=fx(s.f,d);g+=`<path d="M${x.toFixed(1)} ${y0} l-3.5 6 h7z" fill="#8a3020"/>`;
+    if(W>300)g+=`<text transform="translate(${x.toFixed(1)} ${y0+12}) rotate(60)" font-family="Special Elite,monospace" font-size="8.5" fill="#3a2a16" opacity=".85">${esc(s.name.slice(0,14))}</text>`});
+  svg.innerHTML=g}
+function drawDial(){DIALS.forEach(([d,s])=>drawOne($(d),$(s)));placeNeedle()}
+function placeNeedle(){DIALS.forEach(([d,,n])=>{$(n).style.transform=`translateX(${fx(RD.f,$(d)).toFixed(1)}px)`})}
+function sigFace(){let g='';for(let i=0;i<=8;i++){const a=(-45+i*11.25)*Math.PI/180;g+=`<line x1="${50+38*Math.sin(a)}" y1="${60-38*Math.cos(a)}" x2="${50+44*Math.sin(a)}" y2="${60-44*Math.cos(a)}" stroke="${i>5?'#a8331f':'#2a241b'}" stroke-width="${i%2?.6:1}"/>`}
+  $('sigSvg').innerHTML=g+`<text x="50" y="40" text-anchor="middle" font-family="Barlow Condensed" font-size="8" letter-spacing="1" fill="#2a241b">SIGNAL</text><line id="sigNd" x1="50" y1="60" x2="50" y2="16" stroke="#111" stroke-width="1"/><circle cx="50" cy="58" r="4.5" fill="#141311"/>`}
+sigFace();
+
+/* 잡음 (방송국 사이) */
+let nctx=null,ngain=null;
+function staticInit(){if(nctx)return;try{nctx=new(window.AudioContext||window.webkitAudioContext)();const len=nctx.sampleRate*2,buf=nctx.createBuffer(1,len,nctx.sampleRate),d=buf.getChannelData(0);
+  let b=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b=.97*b+.03*w;d[i]=w*.6+b*2.2+(Math.random()<.0008?(Math.random()-.5)*3:0)}
+  const src=nctx.createBufferSource();src.buffer=buf;src.loop=true;const bp=nctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=.5;
+  ngain=nctx.createGain();ngain.gain.value=0;src.connect(bp);bp.connect(ngain);ngain.connect(nctx.destination);src.start()}catch(e){nctx=null}}
+function staticLevel(v){if(!ngain)return;try{nctx.resume();ngain.gain.setTargetAtTime(v*(+$('vol').value/100),nctx.currentTime,.06)}catch(e){}}
+
+/* 튜닝 */
+function mq(el,t){if(el.dataset.t===t)return;el.dataset.t=t;const e=esc(t);el.innerHTML=`<span class="mq"><i style="--d:${Math.max(6,t.length*.45)}s">${e}&nbsp;&nbsp;·&nbsp;&nbsp;${e}&nbsp;&nbsp;·&nbsp;&nbsp;</i></span>`;el.classList.add('mqh')}
+function nearest(f){let best=null,bd=9;for(const s of RD.st){const d=Math.abs(s.f-f);if(d<bd){bd=d;best=s}}return[best,bd]}
+function tune(f,user){
+  RD.f=Math.max(FMIN,Math.min(FMAX,f));placeNeedle();store.set('freq',Math.round(RD.f*10)/10);
+  const[s,d]=nearest(RD.f),sig=s?Math.max(0,1-d/.32):0;
+  $('sigNd').setAttribute('transform',`rotate(${(-45+sig*90).toFixed(1)} 50 60)`);
+  const inf=`FM ${RD.f.toFixed(1)} MHz${s&&sig>.4?' · '+s.info:''}`,nm=s&&sig>.4?s.name:(user?'· · · 지지직 · · ·':'다이얼을 돌려 보세요');
+  ['stInfo','cstInfo'].forEach(k=>mq($(k),inf));['stName','cstName'].forEach(k=>mq($(k),nm));
+  RD.sig=sig;
+  if(user){RD.on=true;document.body.classList.add('radio-on');staticInit()}
+  if(!RD.on)return;
+  RD.gainA=Math.pow(sig,1.6);setVol();staticLevel((1-sig)*.22);
+  clearTimeout(RD.lockT);clearTimeout(RD.offT);
+  if(s&&sig>.55){if(RD.tuned!==s||!P.playing||P.src!=='radio')RD.lockT=setTimeout(()=>playStation(s),user?380:0)}
+  else if(sig<.15&&P.src==='radio'){RD.offT=setTimeout(()=>{audio.pause();P.playing=false;updateNow()},700)}}
+async function playStation(s){
+  const prev=cur;await stopOthers('radio');RD.on=true;document.body.classList.add('radio-on');
+  RD.tuned=s;const h=hash(s.id),[c1,c2]=PAL[h%PAL.length];
+  cur={id:'radio:'+s.id,kind:'radio',title:s.name,artist:`FM ${s.f.toFixed(1)} · ON AIR`,tpl:['color','white','tint','pattern'][h%4],c1,c2,art:''};
+  renderDecks(!(prev&&prev.kind==='radio'));renderShelf();
+  P.src='radio';P.name=s.name;P.artist=`FM ${s.f.toFixed(1)} MHz · ${s.info}`;P.pos=0;P.dur=0;P.at=performance.now();
+  if(s.stream){if(audio.getAttribute('src')!==s.stream){audio.src=s.stream}setVol();audio.play().then(()=>{if(RD.host)fetch(RD.host+'/json/url/'+s.id).catch(()=>{})}).catch(()=>{toast('이 방송국은 지금 연결되지 않아요')})}
+  else{P.playing=true}
+  updateNow();mediaMeta()}
+function stepStation(dir){if(!RD.st.length)return;const sorted=[...RD.st].sort((a,b)=>a.f-b.f);let t=dir>0?sorted.find(s=>s.f>RD.f+.05):[...sorted].reverse().find(s=>s.f<RD.f-.05);
+  if(!t)t=dir>0?sorted[0]:sorted[sorted.length-1];sweep(t.f)}
+function sweep(to){const from=RD.f,t0=performance.now(),dur=Math.min(900,200+Math.abs(to-from)*60);staticInit();
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;tune(from+(to-from)*e,true);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+$('tuneUp').onclick=()=>stepStation(1);$('tuneDown').onclick=()=>stepStation(-1);
+$$('[data-step]').forEach(b=>b.onclick=()=>{staticInit();stepStation(+b.dataset.step)});
+function bindDial(d){let on=false;const val=e=>xf(toLocal(e,d).x,d);
+  d.addEventListener('pointerdown',e=>{on=true;d.setPointerCapture(e.pointerId);tune(val(e),true)});
+  d.addEventListener('pointermove',e=>{if(on)tune(val(e),true)});
+  ['pointerup','pointercancel'].forEach(v=>d.addEventListener(v,()=>{on=false}))}
+bindDial($('dial'));bindDial($('cdial'));
+let knobRot=0;
+function bindKnob(k){let last=null;
+  const angle=e=>{const r=k.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+  const spin=da=>{knobRot+=da;$$('#knobRot,#knobRot2').forEach(x=>x.style.transform=`rotate(${knobRot.toFixed(1)}deg)`)};
+  k.addEventListener('pointerdown',e=>{k.setPointerCapture(e.pointerId);last=angle(e);staticInit()});
+  k.addEventListener('pointermove',e=>{if(last===null)return;let a=angle(e),da=a-last;if(da>180)da-=360;if(da<-180)da+=360;last=a;spin(da);tune(RD.f+da/360*2.5,true)});
+  ['pointerup','pointercancel'].forEach(v=>k.addEventListener(v,()=>{last=null}));
+  k.addEventListener('wheel',e=>{e.preventDefault();spin(e.deltaY*.3);tune(RD.f+e.deltaY*.002,true)},{passive:false})}
+bindKnob($('knob'));bindKnob($('knob2'));
+
+/* ───────── 화면 그리기 ───────── */
+function visible(){return tapes}
+function renderShelf(){
+  const vis=visible(),sub=t=>srcLabel(t);
+  $('grid').innerHTML=vis.map(t=>{const i=tapes.indexOf(t);return`<button class="tile${t===cur?' now':''}" data-i="${i}">${tapeSVG(t,'tile')}<b>${esc(t.title)}</b><span>${esc(t.artist)}${sub(t)}</span></button>`}).join('')||`<p class="ghost">${tab==='archive'?'아카이브를 불러오는 중이거나 연결되지 않았어요':'이 칸에는 테이프가 없어요'}</p>`;
+  $('list').innerHTML=tapes.map((t,i)=>`<button class="row${t===cur?' now':''}" data-i="${i}">${tapeSVG(t,'tile')}<div><b>${esc(t.title)}</b><span>${esc(t.artist)}${srcLabel(t)}</span></div></button>`).join('');}
+function srcLabel(t){return t.kind==='mine'?' · 내 음악':t.kind==='archive'?' · 아카이브':t.am?' · Apple Music':t.kind==='album'||t.kind==='playlist'?' · Spotify':''}
+document.addEventListener('click',e=>{const b=e.target.closest('.tile,.row');if(b)insertTape(+b.dataset.i)});
+$$('.tabs [data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.body.dataset.tab=tab;$$('.tabs [data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));closeJ();renderShelf();
+  if(tab==='radio'){requestAnimationFrame(drawDial)}if(tab==='archive'&&!arTapes.length)loadArchive('')});
+/* 커버 기능 스위치: TAPE / RADIO */
+let view='tape',lastTape=null;
+function setView(v){view=v;$('coverView').dataset.fn=v;$$('[data-fn]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fn===v));if(v==='radio')requestAnimationFrame(drawDial);else requestAnimationFrame(layoutBig)}
+$$('[data-fn]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.fn==='radio'){$('sheet').classList.remove('show');setView('radio');staticInit();RD.on=true;tune(RD.f,true);if(!(RD.tuned&&P.src==='radio'))stepStation(1)}
+  else{if(P.src==='radio'){audio.pause();RD.on=false;document.body.classList.remove('radio-on');staticLevel(0);P.playing=false;P.src='none';
+      cur=lastTape;if(cur)renderDecks(true);else showIdle();P.name='';updateNow();renderShelf()}
+    setView('tape');if(!cur)$('sheet').classList.add('show')}});
+function syncFn(){if(P.src==='radio'&&view!=='radio')setView('radio')}
+$('cList').onclick=e=>{e.stopPropagation();$('sheet').classList.toggle('show')};
+document.querySelector('#sheet .grab').addEventListener('click',()=>{backToPlayer()});
+document.addEventListener('click',e=>{const sh=$('sheet');if(!sh.classList.contains('show')||sh.contains(e.target)||e.target.closest('#cList,[data-fn],.toast'))return;e.stopPropagation();e.preventDefault();backToPlayer()},true);
+function placePanels(){const open=document.body.dataset.mode==='open',host=open?$('leftStack'):$('sheetStack');
+  if($('jcard').parentNode!==host)host.appendChild($('jcard'));requestAnimationFrame(drawDial)}
+
+let animEls=[];
+function renderDecks(anim){
+  const t=cur;if(!t)return;setMeterColor(t.c1||'#ffd45e');
+  const win=$('wkWin'),ds=$('deckSide');
+  const put=()=>{$('coverTape').innerHTML=tapeSVG(t,'cover');$('bigwrap').innerHTML=tapeSVG(t,'big');$('deckEmpty').style.display='none';
+    animEls=[$('coverTape'),$('bigwrap')].map(c=>({pk1:[...c.querySelectorAll('.pk1')],pk2:[...c.querySelectorAll('.pk2')],hb:[...c.querySelectorAll('.hb')]}));lastP=-1;layoutBig()};
+  if(!anim){put();return}
+  win.classList.add('out');ds.classList.add('out');$('bigwrap').style.transform=bigT(-1);
+  setTimeout(()=>{put();$('bigwrap').style.transition='none';$('bigwrap').style.transform=bigT(1);void $('bigwrap').offsetWidth;$('bigwrap').style.transition='';
+    win.classList.remove('out');ds.classList.remove('out');$('bigwrap').style.transform=bigT(0)},360)}
+let bigRot=true,cvRot=true;
+function bigT(off,rot=bigRot){return`${rot?'rotate(90deg)':''} translateX(${off*-120}%)`}
+function fit(box,wrap,pad){const W=box.clientWidth-pad,H=box.clientHeight-pad;if(W<=0||H<=0)return null;const rot=H>W*1.1;
+  const s=rot?Math.min(W/256,H/400):Math.min(W/400,H/256);wrap.style.width=400*s+'px';wrap.style.height=256*s+'px';return rot}
+function layoutBig(){
+  const ds=$('deckSide'),W=ds.clientWidth-16,H=ds.clientHeight-16,bw=$('bigwrap');
+  if(W>0&&H>0){bigRot=H>W;const s=bigRot?Math.min(W/318,H/428):Math.min(W/428,H/318);size(bw,s);bw.style.transform=bigT(0)}
+  const cb=$('coverBox'),cw=$('coverTape'),w=cb.clientWidth,h=cb.clientHeight;
+  if(w>0&&h>0){const s=Math.max(w/106,h/236)*.97;size(cw,s);cw.style.transform='rotate(-90deg)'}}
+function size(el,s){const w=Math.round(400*s/2)*2,h=Math.round(256*s/2)*2;el.style.width=w+'px';el.style.height=h+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-h/2+'px'}
+
+/* LED 레벨미터 (라디오 화면) — 방송 소리는 다른 사이트 음원이라 직접 분석할 수 없어, 재생 상태에 맞춘 리듬으로 움직인다 */
+const LV={l:[0,0],pk:[0,0],pt:[0,0],t:0,cv:null,W:0,H:0};
+const SEG=24,SCALE=[['20',0],['10',4],['7',7],['5',10],['3',13],['2',15],['1',17],['0',19],['1',20],['2',21],['3',22],['+',23]];
+const LV2={cv:null,W:0,H:0};
+function lvSize2(){const c=$('lvl2'),r=window.devicePixelRatio||1;LV2.W=c.clientWidth;LV2.H=c.clientHeight;if(!LV2.W)return;c.width=Math.round(LV2.W*r);c.height=Math.round(LV2.H*r);LV2.cv=c.getContext('2d');LV2.cv.setTransform(r,0,0,r,0,0)}
+try{new ResizeObserver(lvSize2).observe($('lvl2'))}catch(e){}
+/* 레벨미터 색: 들어 있는 테이프 라벨 색을 따라 부드럽게 바뀐다 */
+function hsl2rgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0)*255,f(8)*255,f(4)*255]}
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);
+  h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s*100,l*100]}
+function meterPal(hex){let h=44,s=95;try{const[r,g,b]=rgb(hex),q=rgb2hsl(r,g,b);if(q[1]>18&&q[2]>8&&q[2]<96){h=q[0];s=Math.max(60,Math.min(95,q[1]))}}catch(e){}
+  return{base:hsl2rgb(h,s,64),warm:hsl2rgb(h,s,74),top:hsl2rgb((h+12)%360,Math.min(100,s+5),86),off:hsl2rgb(h,s*.55,13),offT:hsl2rgb(h,s*.55,17),txt:hsl2rgb(h,40,48),hot:hsl2rgb(h,s,72)}}
+const MP={cur:meterPal('#ffd45e'),tgt:meterPal('#ffd45e')};
+function setMeterColor(hex){MP.tgt=meterPal(hex)}
+function lerpPal(k){for(const key in MP.cur){const a=MP.cur[key],b=MP.tgt[key];for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k}}
+const css=a=>`rgb(${a[0]|0},${a[1]|0},${a[2]|0})`;
+function goldSeg(i,n,on){const top=i>=n-3,warm=i>=n-7,p=MP.cur;return css(on?(top?p.top:warm?p.warm:p.base):(top?p.offT:p.off))}
+function drawVMeter(){const x=LV2.cv;if(!x||!LV2.W)return;const W=LV2.W,H=LV2.H,N=26,pt=14,pb=8,gap=3,sh=(H-pt-pb-gap*(N-1))/N,cw=Math.min(26,(W-26)/2),x1=W/2-cw-8,x2=W/2+8;
+  x.clearRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#121313');g.addColorStop(1,'#070808');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.font='600 9px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=css(MP.cur.txt);x.fillText('L',x1+cw/2,7);x.fillText('R',x2+cw/2,7);
+  [[x1,0],[x2,1]].forEach(([xx,ch])=>{const n=Math.round(LV.l[ch]*N),p=Math.min(N-1,Math.round(LV.pk[ch]*N)-1);
+    for(let i=0;i<N;i++){const lit=i<n||i===p,y=H-pb-(i+1)*sh-i*gap;x.fillStyle=goldSeg(i,N,lit);
+      if(lit&&!TOON){x.shadowColor=css(MP.cur.hot);x.shadowBlur=9}else x.shadowBlur=0;x.fillRect(xx,y,cw,sh);x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.09)';x.fillRect(xx,y,cw,1.2)}});
+  [['+',N-1],['0',N-4],['-5',N-9],['-10',N-14],['-20',N-20],['-30',2]].forEach(([t,i])=>{x.fillStyle=i>=N-4?css(MP.cur.warm):css(MP.cur.txt);x.fillText(t,W/2,H-pb-(i+.5)*sh-i*gap)});
+  const gl=x.createLinearGradient(0,0,W,H);gl.addColorStop(0,'rgba(255,255,255,.08)');gl.addColorStop(.4,'rgba(255,255,255,0)');x.fillStyle=gl;x.fillRect(0,0,W,H)}
+const LV3={cv:null,W:0,H:0};
+function lvSize3(){const c=$('lvl3'),r=window.devicePixelRatio||1;LV3.W=c.clientWidth;LV3.H=c.clientHeight;if(!LV3.W)return;c.width=Math.round(LV3.W*r);c.height=Math.round(LV3.H*r);LV3.cv=c.getContext('2d');LV3.cv.setTransform(r,0,0,r,0,0)}
+try{new ResizeObserver(lvSize3).observe($('lvl3'))}catch(e){}
+function drawHLine(){const x=LV3.cv;if(!x||!LV3.W)return;const W=LV3.W,H=LV3.H,N=32,gap=2,sw=(W-gap*(N-1))/N,v=(LV.l[0]+LV.l[1])/2,pk=Math.max(LV.pk[0],LV.pk[1]),n=Math.round(v*N),p=Math.min(N-1,Math.round(pk*N)-1);
+  x.clearRect(0,0,W,H);for(let i=0;i<N;i++){const lit=i<n||i===p,c=(i>=N-4?[MP.cur.top,MP.cur.offT]:i>=N-8?[MP.cur.warm,MP.cur.off]:[MP.cur.base,MP.cur.off]).map(css);
+    x.fillStyle=lit?c[0]:c[1];if(lit){x.shadowColor=c[0];x.shadowBlur=7}else x.shadowBlur=0;x.fillRect(i*(sw+gap),0,sw,H);x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.08)';x.fillRect(i*(sw+gap),0,sw,1.5)}}
+function lvSize(){const c=$('lvl'),r=window.devicePixelRatio||1;LV.W=c.clientWidth;LV.H=c.clientHeight;c.width=Math.round(LV.W*r);c.height=Math.round(LV.H*r);LV.cv=c.getContext('2d');LV.cv.setTransform(r,0,0,r,0,0)}
+try{new ResizeObserver(lvSize).observe($('lvl'))}catch(e){}
+function segColor(i,on){return goldSeg(i>=21?23:i>=19?19:0,24,on)}
+function updLevels(dt){LV.t+=dt;
+  const on=P.playing&&(P.src!=='radio'||(RD.sig||0)>.3),t=LV.t;
+  for(let ch=0;ch<2;ch++){
+    let target=0;
+    if(on){const beat=Math.exp(-((t*2.08+ch*.02)%1)*6),swell=.5+.22*Math.sin(t*.7+ch)*Math.sin(t*.23);
+      target=Math.min(1,swell+.32*beat+(Math.random()-.5)*.18)}
+    else if(P.src==='radio'&&RD.on)target=.12+Math.random()*.22*(1-(RD.sig||0)); // 방송 사이 잡음
+    const k=target>LV.l[ch]?Math.min(1,dt*28):Math.min(1,dt*5);LV.l[ch]+=(target-LV.l[ch])*k;
+    if(LV.l[ch]>=LV.pk[ch]){LV.pk[ch]=LV.l[ch];LV.pt[ch]=t}else if(t-LV.pt[ch]>.8)LV.pk[ch]=Math.max(LV.l[ch],LV.pk[ch]-dt*.6)}
+}
+function drawMeter(){
+  const x=LV.cv;if(!x||!LV.W)return;
+  const W=LV.W,H=LV.H,pad=10,lab=16,gap=3,sw=(W-pad*2-lab-gap*(SEG-1))/SEG,rh=Math.min(44,(H-pad*2-30)/2),y1=H/2-rh-11,y2=H/2+11;
+  x.clearRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101112');g.addColorStop(1,'#060707');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.font='600 10px "Barlow Condensed",sans-serif';x.textBaseline='middle';x.fillStyle='#b99a5e';x.fillText('L',pad,y1+rh/2);x.fillText('R',pad,y2+rh/2);
+  [[y1,0],[y2,1]].forEach(([y,ch])=>{const n=Math.round(LV.l[ch]*SEG),p=Math.min(SEG-1,Math.round(LV.pk[ch]*SEG)-1);
+    for(let i=0;i<SEG;i++){const lit=i<n||i===p,xx=pad+lab+i*(sw+gap);x.fillStyle=segColor(i,lit);
+      if(lit){x.shadowColor=segColor(i,true);x.shadowBlur=8}else x.shadowBlur=0;x.fillRect(xx,y,sw,rh);x.shadowBlur=0;
+      x.fillStyle='rgba(255,255,255,.08)';x.fillRect(xx,y,sw,2)}});
+  x.textAlign='center';SCALE.forEach(([s,i])=>{x.fillStyle=i>=21?'#ff8a2a':i>=19?'#ffb53d':'#c9a865';x.fillText(s,pad+lab+i*(sw+gap)+sw/2,H/2)});x.textAlign='left';
+  const gl=x.createLinearGradient(0,0,W,H);gl.addColorStop(0,'rgba(255,255,255,.07)');gl.addColorStop(.35,'rgba(255,255,255,0)');x.fillStyle=gl;x.fillRect(0,0,W,H)}
+
+/* 테이프 팩 + 허브 애니메이션 */
+const RMIN=21,RMAX=52,ctrEls=[...document.querySelectorAll('#cCtr span em')];let ang=0,last=performance.now(),lastP=-1;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(cur){
+    let pos=posNow();
+    if(P.src==='demo'&&P.playing&&P.dur&&pos>=P.dur){playTrack(P.ti+1);pos=0}
+    const live=P.src==='radio',p=live?.5:(P.dur?pos/P.dur:0);
+    if(Math.abs(p-lastP)>.0008){lastP=p;const a=RMIN*RMIN,tot=RMAX*RMAX-a,r1=Math.sqrt(a+tot*(1-p)).toFixed(1),r2=Math.sqrt(a+tot*p).toFixed(1);
+      animEls.forEach(o=>{o.pk1.forEach(c=>c.setAttribute('r',r1));o.pk2.forEach(c=>c.setAttribute('r',r2))})}
+    const pc=(p*100).toFixed(2)+'%';$('oBar').style.width=pc;
+    const ps=fmt(pos),dd=live?'LIVE':fmt(P.dur);if($('oPos').textContent!==ps){$('oPos').textContent=ps;$('oDur').textContent=dd;
+      const sec=Math.floor(pos/1000),dg=(String(Math.floor(sec/60)%100).padStart(2,'0')+String(sec%60).padStart(2,'0')).split('');ctrEls.forEach((e,k)=>{if(e.textContent!==dg[k]){e.textContent=dg[k];const c=e.parentNode;c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}})}
+    if(P.playing&&!reduce){ang=(ang+110*dt)%360;const tr=`rotate(${ang.toFixed(1)})`;animEls.forEach(o=>o.hb.forEach(h=>h.setAttribute('transform',tr)))}}
+  lerpPal(Math.min(1,dt*3));
+  if(document.body.dataset.mode==='cover'){updLevels(dt);if(view==='radio')drawMeter();else{if(!LV2.cv)lvSize2();drawVMeter()}}
+  else if(tab==='radio'){updLevels(dt);if(!LV3.cv)lvSize3();drawHLine()}
+  requestAnimationFrame(frame)}
+
+
+/* ───────── 음악 서비스 연결 버튼 ───────── */
+function renderSvc(){const h=[['sp','SPOTIFY',!!SP.tok],['am','APPLE MUSIC',!!AM.mk&&AM.mk.isAuthorized],['my','MY MUSIC',myTapes.length>0]]
+  .map(([k,n,on])=>`<button class="svc${on?' on':''}" data-svc="${k}"><i></i>${n}</button>`).join('');$$('.svcbar').forEach(b=>b.innerHTML=h)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-svc]');if(!b)return;e.stopPropagation();const k=b.dataset.svc;
+  if(k==='sp')openSettings();else if(k==='am'){updAM();$('amDlg').classList.add('show')}else{renderMy();$('myDlg').classList.add('show')}},true);
+
+/* ───────── Apple Music (MusicKit JS) ───────── */
+const AM={mk:null,tok:store.get('amtok','')};
+function loadMK(){return new Promise((res,rej)=>{if(window.MusicKit)return res();document.addEventListener('musickitloaded',()=>res(),{once:true});
+  const sc=document.createElement('script');sc.src='https://js-cdn.music.apple.com/musickit/v3/musickit.js';sc.async=true;sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc)})}
+async function amInit(tok){await loadMK();const mk=await MusicKit.configure({developerToken:tok,app:{name:'NOIR TAPE',build:'1.0'}});AM.mk=mk;
+  mk.addEventListener('playbackStateDidChange',()=>{if(P.src!=='apple')return;P.playing=mk.isPlaying;P.pos=(mk.currentPlaybackTime||0)*1000;P.at=performance.now();updateNow()});
+  mk.addEventListener('playbackTimeDidChange',()=>{if(P.src!=='apple')return;P.pos=(mk.currentPlaybackTime||0)*1000;P.dur=(mk.currentPlaybackDuration||0)*1000;P.at=performance.now()});
+  mk.addEventListener('nowPlayingItemDidChange',()=>{if(P.src!=='apple')return;const it=mk.nowPlayingItem;if(it){P.name=it.title||it.attributes?.name||'';P.artist=it.artistName||it.attributes?.artistName||'';P.ti=mk.queue?.position??P.ti;updateNow();renderJ()}});
+  return mk}
+function amArt(a,n=600){const u=a?.artwork?.url;return u?u.replace('{w}',n).replace('{h}',n):''}
+async function amAll(path,max){let out=[],p=path;while(p&&out.length<max){const r=await AM.mk.api.music(p);const d=r.data||r;out=out.concat(d.data||[]);p=d.next||null}return out}
+async function loadApple(){if(!AM.mk?.isAuthorized)return;let list=[];
+  try{(await amAll('/v1/me/library/albums?limit=100',300)).forEach(a=>list.push({id:'am:'+a.id,amId:a.id,amType:'library-albums',am:true,kind:'album',title:a.attributes?.name||'앨범',artist:a.attributes?.artistName||'',art:amArt(a.attributes)}))}catch(e){}
+  try{(await amAll('/v1/me/library/playlists?limit=100',300)).forEach(p=>list.push({id:'am:'+p.id,amId:p.id,amType:'library-playlists',am:true,kind:'playlist',title:p.attributes?.name||'플레이리스트',artist:'플레이리스트',art:amArt(p.attributes)}))}catch(e){}
+  if(!list.length){toast('Apple Music 보관함에 앨범이나 플레이리스트가 없어요');return}
+  amTapes=list.map(t=>{const h=hash(t.id);const[p1,p2]=PAL[h%PAL.length];return{...t,tpl:TPL[h%5],c1:p1,c2:p2}});
+  rebuild();renderShelf();renderSvc();updAM()}
+async function amTracks(t){const r=await AM.mk.api.music(`/v1/me/${t.amType}/${t.amId}/tracks?limit=100`);const d=(r.data||r).data||[];
+  t.tracks=d.map(x=>({title:x.attributes?.name||'',dur:x.attributes?.durationInMillis||0,artist:x.attributes?.artistName||''}));return t.tracks}
+async function amPlay(t,i){try{const q=t.amType==='library-albums'?{album:t.amId}:{playlist:t.amId};await AM.mk.setQueue({...q,startPosition:Math.max(0,i||0),startPlaying:true});await AM.mk.play()}
+  catch(e){toast('재생하지 못했어요. Apple Music 구독을 확인해 주세요')}}
+function updAM(){const on=!!AM.mk?.isAuthorized;$('amOn').hidden=!on;$('amOff').hidden=on;$('amTok').value=AM.tok;$('amUser').textContent=on?`Apple Music에 연결돼 있어요. 테이프 ${amTapes.length}개.`:''}
+$('amLogin').onclick=async()=>{const v=$('amTok').value.trim();if(v.split('.').length!==3){toast('개발자 토큰 형식이 아니에요');return}
+  AM.tok=v;store.set('amtok',v);try{const mk=await amInit(v);await mk.authorize();toast('Apple Music에 연결됐어요');$('amDlg').classList.remove('show');loadApple()}catch(e){toast('연결하지 못했어요. 토큰과 계정을 확인해 주세요')}renderSvc()};
+$('amOut').onclick=async()=>{try{await AM.mk.unauthorize()}catch(e){}amTapes=[];rebuild();renderShelf();renderSvc();updAM();$('amDlg').classList.remove('show');toast('연결을 끊었어요')};
+$('amReload').onclick=()=>{$('amDlg').classList.remove('show');loadApple()};
+$$('#amDlg,#myDlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.classList.remove('show')}));
+
+
+/* ───────── 내 음악 (파일 · 주소) — 이 폰의 IndexedDB에 저장 ───────── */
+const MY={db:null,
+ open(){return new Promise(r=>{try{const q=indexedDB.open('noirtape-my',1);q.onupgradeneeded=()=>q.result.createObjectStore('tapes',{keyPath:'id'});q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})},
+ st(m){return this.db.transaction('tapes',m).objectStore('tapes')},
+ put(t){try{this.db&&this.st('readwrite').put(t)}catch(e){}},
+ del(id){try{this.db&&this.st('readwrite').delete(id)}catch(e){}},
+ all(){return new Promise(r=>{if(!this.db)return r([]);try{const q=this.st('readonly').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})}};
+const nameOf=n=>{n=String(n).replace(/\.[^.\/]+$/,'').replace(/[_]+/g,' ').trim();const p=n.split(/\s+[-–]\s+/);return p[1]?{title:p.slice(1).join(' - '),artist:p[0]}:{title:n,artist:''}};
+function readDur(url){return new Promise(r=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>r(isFinite(a.duration)?a.duration*1000:0);a.onerror=()=>r(-1);a.src=url;setTimeout(()=>r(0),8000)})}
+function liveTape(rec){const h=hash(rec.id),[c1,c2]=PAL[h%PAL.length];
+  return{...rec,kind:'mine',tpl:TPL[h%5],c1,c2,art:'',tracks:rec.items.map(x=>({title:x.title,artist:x.artist,dur:x.dur,url:x.blob?URL.createObjectURL(x.blob):x.url}))}}
+async function loadMy(){await MY.open();myTapes=(await MY.all()).sort((a,b)=>b.at-a.at).map(liveTape);rebuild();renderShelf();renderSvc()}
+async function addMy(items,title){if(!items.length)return;const first=items[0];
+  const rec={id:'my'+Date.now(),at:Date.now(),title:title||(items.length>1?`MY MIX ${myTapes.length+1}`:first.title),artist:items.length>1?`${items.length}곡 · 내 음악`:(first.artist||'내 음악'),items};
+  MY.put(rec);const t=liveTape(rec);myTapes.unshift(t);rebuild();renderShelf();renderSvc();renderMy();toast('선반에 테이프를 올렸어요');return t}
+$('myPick').onclick=()=>$('myFile').click();
+$('myFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;toast('테이프를 만드는 중…');
+  const items=[];for(const f of fs){const u=URL.createObjectURL(f),d=await readDur(u);URL.revokeObjectURL(u);items.push({...nameOf(f.name),dur:Math.max(0,d),blob:f})}
+  const t=await addMy(items);$('myDlg').classList.remove('show');if(t)insertTape(tapes.indexOf(t),0)};
+function fixUrl(u){u=u.trim();if(/dropbox\.com/.test(u)){u=u.replace(/([?&])dl=[01]/,'$1raw=1');if(!/raw=1/.test(u))u+=(u.includes('?')?'&':'?')+'raw=1'}return u}
+$('myAdd').onclick=async()=>{let u=$('myUrl').value.trim();if(!/^https?:\/\//i.test(u)){toast('https://로 시작하는 주소를 넣어 주세요');return}
+  if(/youtu\.?be|music\.apple|spotify\.com|melon\.com/i.test(u)){toast('스트리밍 앱 주소는 재생할 수 없어요. 음악 파일 주소를 넣어 주세요');return}
+  u=fixUrl(u);toast('주소를 확인하는 중…');const d=await readDur(u);if(d<0){toast('이 주소에서 음악을 불러오지 못했어요');return}
+  const nm=nameOf(decodeURIComponent(u.split('?')[0].split('/').pop()||'내 음악'));$('myUrl').value='';
+  const t=await addMy([{...nm,dur:d,url:u}]);$('myDlg').classList.remove('show');if(t)insertTape(tapes.indexOf(t),0)};
+function renderMy(){$('myList').innerHTML=myTapes.length?myTapes.map(t=>`<div><b>${esc(t.title)}</b><small>${t.tracks.length}곡</small><button data-mydel="${t.id}" aria-label="삭제">✕</button></div>`).join(''):''}
+$('myList').addEventListener('click',e=>{const b=e.target.closest('[data-mydel]');if(!b)return;const id=b.dataset.mydel,t=myTapes.find(x=>x.id===id);
+  if(cur===t){audio.pause();P.playing=false;P.src='none';cur=null;P.name='';showIdle();updateNow()}MY.del(id);t&&t.tracks.forEach(x=>{if(x.url.startsWith('blob:'))URL.revokeObjectURL(x.url)});myTapes=myTapes.filter(x=>x.id!==id);rebuild();renderShelf();renderSvc();renderMy()});
+
+/* ───────── 설정 대화상자 ───────── */
+function openSettings(){updateSettings();$('settings').classList.add('show')}
+function updateSettings(){
+  $('redir').textContent=SP.redirect;$('cid').value=SP.cid;
+  const conn=!!SP.tok;$('stOn').hidden=!conn;$('stOff').hidden=conn;
+  $('stUser').textContent=conn?`${SP.user?.display_name||'Spotify'} 계정에 연결돼 있어요. 테이프 ${spTapes.length}개.`:'';
+  renderSvc();
+  const framed=window.top!==window;
+  $('stNote').textContent=framed?'이 미리보기 창 안에서는 Spotify 로그인이 막혀 있어요. 폰에 설치한 주소에서 연결해 주세요.':'Spotify 정책상 이 앱(개발 모드)은 앱을 만든 프리미엄 계정과 최대 5명까지만 쓸 수 있어요.'}
+$$('[data-open=settings]').forEach(b=>b.onclick=openSettings);
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.dlg').classList.remove('show'));
+$('settings').addEventListener('click',e=>{if(e.target.id==='settings')$('settings').classList.remove('show')});
+$('spLogin').onclick=()=>{const v=$('cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(v)){toast('Client ID는 32자리 영문·숫자예요');return}
+  if(window.top!==window){toast('폰에 설치한 주소에서 로그인해 주세요');return}SP.cid=v;store.set('cid',v);SP.login()};
+$('spOut').onclick=()=>{SP.logout();spTapes=[];rebuild();cur=null;store.del('tapes');renderShelf();updateSettings();$('settings').classList.remove('show');toast('연결을 끊었어요')};
+$('spReload').onclick=()=>{$('settings').classList.remove('show');toast('테이프를 불러오는 중…');loadSpotify()};
+
+/* ───────── 방향 고정: 폰을 돌려도 플레이어는 기기에 붙어 있다 ───────── */
+let ROT=0;
+function readAngle(){let a=0;try{if(screen.orientation&&typeof screen.orientation.angle==='number')a=screen.orientation.angle;else if(typeof window.orientation==='number')a=window.orientation}catch(e){}return((Math.round(a/90)*90)%360+360)%360}
+const LW=()=>ROT%180?vh():vw(),LH=()=>ROT%180?vw():vh();
+function applyRot(r){ROT=r;const el=$('rot');el.style.cssText=ROT?`inset:auto;left:50%;top:50%;width:${LW()}px;height:${LH()}px;transform:translate(-50%,-50%) rotate(${-ROT}deg)`:''}
+function toLocal(e,el){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,a=ROT*Math.PI/180,dx=e.clientX-cx,dy=e.clientY-cy;
+  return{x:dx*Math.cos(a)-dy*Math.sin(a)+el.offsetWidth/2,y:dx*Math.sin(a)+dy*Math.cos(a)+el.offsetHeight/2}}
+/* 화면 전체 채우기: 설치 앱은 manifest가 전체 화면, 브라우저에서는 첫 터치 때 전체 화면 요청 */
+document.addEventListener('pointerdown',function fs(){document.removeEventListener('pointerdown',fs,true);
+  const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  if(!standalone&&!document.fullscreenElement&&document.documentElement.requestFullscreen&&window.top===window)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
+
+/* ───────── 접힘/펼침 ───────── */
+function isOpen(){
+  try{if(window.viewport&&window.viewport.segments&&window.viewport.segments.length>1)return true}catch(e){}
+  if(matchMedia('(horizontal-viewport-segments: 2)').matches||matchMedia('(vertical-viewport-segments: 2)').matches)return true;
+  return Math.min(vw(),vh())>=480}
+function vw(){return Math.round(document.documentElement.clientWidth||innerWidth)}function vh(){return Math.round(document.documentElement.clientHeight||innerHeight)}   // 접은 화면은 짧은 쪽이 480px보다 작다
+function mode(){const h=location.hash.slice(1);const m=h==='cover'||h==='open'?h:(isOpen()?'open':'cover');
+  // 방향 고정: 접은 화면은 항상 세로, 펼친 화면은 항상 가로(왼쪽 조작부 · 오른쪽 테이프)로 보이게 돌린다
+  const w=vw(),ht=vh(),ang=readAngle();let r=0;
+  if(m==='cover'&&w>ht)r=ang===270?270:90;
+  if(m==='open'&&ht>w)r=ang===180?270:90;
+  applyRot(r);
+  if(document.body.dataset.mode!==m){document.body.dataset.mode=m;$('sheet').classList.remove('show');placePanels()}layoutBig();drawDial()}
+/* 접고 펼 때 크기 변경 알림이 안 오거나 늦게 오는 폰이 있어서, 여러 신호 + 주기적 확인으로 즉시 다시 판단한다 */
+let lastWH='';
+function check(){const w=Math.round(document.documentElement.clientWidth||innerWidth),h=Math.round(document.documentElement.clientHeight||innerHeight);
+  const k=w+'x'+h+'x'+innerWidth+'x'+innerHeight+':'+readAngle();if(k===lastWH)return;lastWH=k;mode()}
+addEventListener('resize',check);addEventListener('hashchange',mode);addEventListener('orientationchange',()=>{check();setTimeout(check,250);setTimeout(check,700)});
+try{screen.orientation.addEventListener('change',()=>{check();setTimeout(check,250)})}catch(e){}
+try{visualViewport.addEventListener('resize',check)}catch(e){}
+try{new ResizeObserver(check).observe(document.documentElement)}catch(e){}
+['pageshow','focus'].forEach(v=>addEventListener(v,()=>setTimeout(check,50)));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,50)});
+setInterval(check,600);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll(true)});
+
+/* ───────── 시작 ───────── */
+(async()=>{
+  mode();
+  await handleCallback();
+  const saved=store.get('tapes',null);if(SP.tok&&saved&&saved.length)spTapes=saved;arTapes=store.get('ia',[]);rebuild();document.body.dataset.tab='archive';renderCats();placePanels();
+  showIdle();
+  renderShelf();updateNow();updateSettings();requestAnimationFrame(frame);
+  renderSvc();loadMy();if(SP.tok)loadSpotify();if(AM.tok&&window.top===window)amInit(AM.tok).then(m=>{if(m.isAuthorized)loadApple();renderSvc()}).catch(()=>{});
+  if(!arTapes.length)loadArchive('');
+})();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
