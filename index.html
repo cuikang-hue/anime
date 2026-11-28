@@ -565,11 +565,11 @@ function toonRings(){const s=300,c=mk(s,s),x=c.getContext('2d'),m=s/2;x.fillStyl
   for(let r=m;r>6;r-=5){x.strokeStyle=r%15<5?'#5a2c16':'#8e4c2a';x.lineWidth=1.4;x.beginPath();x.arc(m,m,r,0,7);x.stroke()}
   x.fillStyle='rgba(255,214,170,.18)';x.beginPath();x.moveTo(m,m);x.arc(m,m,m,-2.4,-1.6);x.fill();return c.toDataURL()}
 /* C 버전 떨림선: 실시간 난수 대신 미리 만든 이음매 없는 노이즈 지도를 써서 재생 중 버벅임을 줄인다 */
-function noiseMap(){const n=12,sm=mk(n*3,n*3),sx=sm.getContext('2d'),id=sx.createImageData(n,n);for(let i=0;i<id.data.length;i+=4){id.data[i]=R()*255;id.data[i+1]=R()*255;id.data[i+2]=128;id.data[i+3]=255}
+function noiseMap(){const n=12,sm=mk(n*3,n*3),sx=sm.getContext('2d'),id=sx.createImageData(n,n);for(let i=0;i<id.data.length;i+=4){id.data[i]=128+(R()-.5)*100;id.data[i+1]=128+(R()-.5)*100;id.data[i+2]=128;id.data[i+3]=255}
   const one=mk(n,n);one.getContext('2d').putImageData(id,0,0);for(let y=0;y<3;y++)for(let x=0;x<3;x++)sx.drawImage(one,x*n,y*n);
   const S=192,f=S/n,big=mk(S,S),bx=big.getContext('2d');bx.imageSmoothingEnabled=true;bx.imageSmoothingQuality='high';bx.drawImage(sm,-S,-S,S*3,S*3);return big.toDataURL()}
 if(document.documentElement.dataset.style==='toon'){const nm=noiseMap();
-  [['wob',150,2.6],['wobH',110,1.6],['wobR',170,3.4]].forEach(([id,t,sc])=>{const f=document.getElementById(id);if(f)f.innerHTML=`<feImage href="${nm}" x="0" y="0" width="${t}" height="${t}" preserveAspectRatio="none" result="n"/><feTile in="n" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="${sc}" xChannelSelector="R" yChannelSelector="G"/>`})}
+  [['wob',400,4],['wobH',260,2.5],['wobR',420,4.8]].forEach(([id,t,sc])=>{const f=document.getElementById(id);if(f)f.innerHTML=`<feImage href="${nm}" x="0" y="0" width="${t}" height="${t}" preserveAspectRatio="none" result="n"/><feTile in="n" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="${sc}" xChannelSelector="R" yChannelSelector="G"/>`})}
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';const TX=TOON?{brushed:BLANK,grain:BLANK,scratch:BLANK,paper:BLANK,wear:BLANK,rings:toonRings()}:{brushed:brushed(),grain:grain(),scratch:scratch(),paper:paper(),wear:wear(),rings:rings()};
 rootSt.setProperty('--tx-brushed',`url(${TX.brushed})`);rootSt.setProperty('--tx-paper',`url(${TX.paper})`);rootSt.setProperty('--tx-wear',`url(${TX.wear})`);rootSt.setProperty('--tx-grain',`url(${TX.grain})`);rootSt.setProperty('--tx-scratch',`url(${TX.scratch})`);
 
