@@ -197,7 +197,7 @@ html[data-style=toon] .key.play .icon{fill:#ff3d1f}
 html[data-style=toon] .key:active,html[data-style=toon] .key.down{transform:translateY(5px) scaleY(.96);box-shadow:0 0 0 3px var(--line),inset 2px 2px 0 #ffffff08,0 1px 0 var(--line)}
 html[data-style=toon] .cv-keys{background:#121212;border-radius:12px;padding:6px;gap:6px;box-shadow:0 0 0 3px var(--line),6px 8px 0 #0e0e0e}
 /* 펼친 화면 */
-html[data-style=toon] .shelfSide,html[data-style=toon] .sheet{background:#1e1e1e!important}
+html[data-style=toon] .shelfSide,html[data-style=toon] .sheet{background:var(--sketch-a) calc(100% - 8px) 46%/24px 40px no-repeat,var(--sketch-c) 8px calc(100% - 6px)/40px 30px no-repeat,#1e1e1e!important}
 html[data-style=toon] .shelfSide h1,html[data-style=toon] .sh-head h1{font:700 26px/1 "Oswald",sans-serif;letter-spacing:.22em;color:var(--cream)}
 html[data-style=toon] .sticker{background:var(--cream);color:#1a1a1a;box-shadow:0 0 0 3px var(--line),4px 5px 0 #0e0e0e;font-family:"Oswald","Noto Sans KR",sans-serif;font-weight:500}
 html[data-style=toon] .svc,html[data-style=toon] .cats button{background:#1b1b1b;color:var(--cream);box-shadow:0 0 0 2.5px var(--line),inset 2px 2px 0 #ffffff10,4px 5px 0 #0e0e0e;font-family:"Oswald",sans-serif}
@@ -208,7 +208,7 @@ html[data-style=toon] .tile span{color:var(--dim)}
 html[data-style=toon] .np{background:#151515;box-shadow:0 0 0 3px var(--line),5px 6px 0 #0e0e0e}
 html[data-style=toon] .lcd{background:#0d0d0d;box-shadow:0 0 0 2.5px var(--line),inset 0 0 0 2px #2c2c2c;color:var(--cream);text-shadow:none;font-family:"Oswald","Noto Sans KR",sans-serif}
 html[data-style=toon] .np .tm{color:var(--cream)}
-html[data-style=toon] .deckSide{background:#222}
+html[data-style=toon] .deckSide{background:var(--sketch-b) calc(100% - 18px) 14px/60px 60px no-repeat,var(--sketch-c) 18px calc(100% - 14px)/44px 32px no-repeat,#222}
 html[data-style=toon] .deckSide::before{box-shadow:inset 0 0 0 4px var(--line),inset 0 0 0 9px #2d2d2d,inset 0 0 0 12px var(--line)}
 html[data-style=toon] .deckSide::after{display:none}
 html[data-style=toon] .mplate{display:none}
@@ -216,6 +216,19 @@ html[data-style=toon] .seam{background:linear-gradient(90deg,#0000,#000 40% 60%,
 html[data-style=toon] .jcard{box-shadow:0 0 0 3px var(--line),8px 10px 0 #0e0e0e}
 /* 테이프가 들어올 때 살짝 튕기며 자리 잡기 */
 html[data-style=toon] .bigwrap{transition:transform .6s cubic-bezier(.22,1.5,.4,1),opacity .3s}
+
+
+/* ── 손그림 레이어: 미세하게 떨리는 잉크선 · 굵기 불규칙 · 느낌선 · 종이 입자 ── */
+html[data-style=toon] .key,html[data-style=toon] .svc,html[data-style=toon] .cats button,html[data-style=toon] .sticker,html[data-style=toon] #coverView .vctr,html[data-style=toon] .shelfSide h1,html[data-style=toon] .sh-head h1{filter:url(#wobH)}
+html[data-style=toon] .deckSide::before{filter:url(#wobR)}
+html[data-style=toon] #coverView .lidwin{box-shadow:7px 9px 0 12px #111}
+html[data-style=toon] #coverView .vmeter{box-shadow:inset 0 0 0 2px #3a3a3a,inset 2px 2px 0 2px #ffffff14,5px 6px 0 2px #0e0e0e}
+.ink{position:absolute;pointer-events:none;z-index:3;filter:url(#wobR)}
+.ink.lw{border-radius:999px;box-shadow:0 0 0 4px var(--line),0 0 0 9px #2e2e2e,0 0 0 12.5px var(--line),inset 0 0 0 1.5px #0b0b0b}
+.ink.lw::before{content:"";position:absolute;inset:-6.5px;border-radius:999px;border:1.6px solid #0000;border-top-color:#ffffff38;clip-path:inset(0 20% 85% 6%)}
+.ink.vm{border-radius:14px;box-shadow:0 0 0 3px var(--line),0 0 0 4.2px #ffffff12}
+html[data-style=toon] body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background:var(--tx-ink-grain);background-size:180px;opacity:.32}
+html[data-style=toon] #coverView::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:var(--sketch-a) left 6px top 30%/40px 60px no-repeat,var(--sketch-b) right calc(var(--sa-r) + 2px) top 8px/56px 56px no-repeat,var(--sketch-a) right calc(var(--sa-r) + 6px) bottom 12%/34px 50px no-repeat,var(--sketch-c) left 12px bottom 10px/40px 30px no-repeat}
 
 /* ───────── 펼친 화면 ───────── */
 #openView{display:grid;grid-template-columns:1fr 1fr}
@@ -404,6 +417,9 @@ body[data-tab=radio] .sticker{display:none}
 <body data-mode="cover" data-tab="archive">
 <div id="rot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gdefs"></defs>
+<filter id="wob" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wobH" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wobR" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
 <filter id="cel" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
  <feComponentTransfer in="SourceGraphic" result="p"><feFuncR type="linear" slope="1.12" intercept="-.04"/><feFuncG type="linear" slope="1.12" intercept="-.04"/><feFuncB type="linear" slope="1.12" intercept="-.04"/></feComponentTransfer>
  <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood flood-color="#0b0b0b"/><feComposite in2="d" operator="in" result="ol"/>
@@ -684,11 +700,21 @@ function tapeSVG(t,mode){ // mode: 'tile' | 'cover' | 'big'
    <g stroke="#fff" stroke-opacity=".5" stroke-width=".6"><line x1="186" y1="104" x2="186" y2="109"/><line x1="200" y1="104" x2="200" y2="111"/><line x1="214" y1="104" x2="214" y2="109"/></g>
    <rect x="178" y="104" width="44" height="38" rx="3" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
    ${hub(150)}${hub(250)}
-   <rect x="112" y="94" width="176" height="58" fill="url(#gWinShade)"/><rect x="114" y="96" width="172" height="54" fill="url(#gGlare)"/>${TOON?'<path d="M150 94 L172 94 L132 152 L110 152Z M182 94 L190 94 L150 152 L142 152Z" fill="#fff" opacity=".55"/><rect x="112" y="94" width="176" height="58" rx="29" fill="none" stroke="#0b0b0b" stroke-width="3.4"/>':''}${mode==='cover'?'':'<rect x="114" y="96" width="172" height="54" fill="url(#pScratch)" opacity=".35"/>'}</g></g>`;
-  const TOON_INK=`<g clip-path="url(#cShell)"><path d="M300 2 L344 2 L190 254 L146 254Z" fill="#fff" opacity=".16"/><path d="M356 2 L368 2 L214 254 L202 254Z" fill="#fff" opacity=".22"/><rect x="2" y="230" width="396" height="24" fill="#000" opacity=".18"/></g>
+   <rect x="112" y="94" width="176" height="58" fill="url(#gWinShade)"/><rect x="114" y="96" width="172" height="54" fill="url(#gGlare)"/>${TOON?'<path d="M200 94 L207 94 L169 152 L162 152Z" fill="#fff" opacity=".3"/><path d="M134 101 Q150 97 168 97" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><rect x="112" y="94" width="176" height="58" rx="29" fill="none" stroke="#0b0b0b" stroke-width="3.4"/>':''}${mode==='cover'?'':'<rect x="114" y="96" width="172" height="54" fill="url(#pScratch)" opacity=".35"/>'}</g></g>`;
+  const TOON_INK=`<g clip-path="url(#cShell)">
+     <path d="M28 96 C32 56 58 28 112 20 C72 36 46 62 34 98Z" fill="#fff" opacity=".42"/>
+     <path d="M374 150 C370 196 346 222 300 232 C334 214 356 192 366 150Z" fill="#fff" opacity=".34"/>
+     <path d="M318 16 L336 16 L232 196 L224 196Z" fill="#fff" opacity=".2"/><path d="M344 16 L350 16 L248 196 L244 196Z" fill="#fff" opacity=".28"/>
+     <path d="M2 236 C120 226 280 226 398 236 L398 254 L2 254Z" fill="#000" opacity=".2"/>
+     <g stroke="#0b0b0b" stroke-width="1.4" stroke-linecap="round" opacity=".55"><path d="M384 214 l10 -10 M378 222 l16 -16 M386 226 l8 -8"/><path d="M8 40 l12 -12 M8 50 l20 -20"/></g></g>
    <rect x="22" y="16" width="356" height="156" rx="6" fill="none" stroke="#0b0b0b" stroke-width="3"/>
-   <path d="M74 254 L94 198 L306 198 L326 254" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linejoin="round"/>
-   <rect x="3" y="3" width="394" height="250" rx="11" fill="none" stroke="#0b0b0b" stroke-width="5"/>`;
+   <path d="M20 30 L20 14 L40 14" fill="none" stroke="#0b0b0b" stroke-width="1.6" stroke-linecap="round"/>
+   <path d="M74 254 L94 198 L306 198 L326 254" fill="none" stroke="#0b0b0b" stroke-width="3.2" stroke-linejoin="round"/>
+   <path d="M92 203 L304 203" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/>
+   <rect x="3" y="3" width="394" height="250" rx="11" fill="none" stroke="#0b0b0b" stroke-width="5"/>
+   <path d="M6 30 C6 12 12 6 30 6 L120 6" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>
+   <path d="M396 60 L396 200" stroke="#0b0b0b" stroke-width="2.2" stroke-linecap="round" transform="translate(-1.2 0)"/>
+   <path d="M-2 40 L-2 9 Q-2 -2 9 -2 L60 -2" fill="none" stroke="#0b0b0b" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`;
   const open='<svg viewBox="0 0 400 256" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">';
   const body=`${big?mechBack():''}
   <g clip-path="url(#cShell)">
@@ -713,8 +739,9 @@ function tapeSVG(t,mode){ // mode: 'tile' | 'cover' | 'big'
   <rect x="110" y="92" width="180" height="62" rx="31" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1" transform="translate(0 1.2) translate(200 123) scale(1.45) translate(-200 -123)"/>`:''}
   ${TOON?TOON_INK:''}
   ${big?mechFront():''}`;
-  if(!layered)return `<svg viewBox="0 0 400 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${title} 카세트테이프">${body}</svg>`;
-  return `${big?'<div class="shd"></div>':''}${open}${body}</svg>${open}${winG}${big?mechMoving():''}</svg>${mode==='cover'?open+coverGlass()+'</svg>':''}`}
+  const B=TOON?`<g filter="url(#wob)">${body}</g>`:body;
+  if(!layered)return `<svg viewBox="0 0 400 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${title} 카세트테이프">${B}</svg>`;
+  return `${big?'<div class="shd"></div>':''}${open}${B}</svg>${open}${winG}${big?mechMoving():''}</svg>${mode==='cover'?open+coverGlass()+'</svg>':''}`}
 /* 열린 데크의 기계부 (카세트 좌표계) */
 function mechBack(){
   const rib=Array.from({length:9},(_,i)=>`<rect x="${-14+i*50}" y="268" width="30" height="3" rx="1.5" fill="#000" opacity=".6"/><rect x="${-14+i*50}" y="267" width="30" height="1" fill="#fff" opacity=".08"/>`).join('');
@@ -1149,6 +1176,19 @@ const SEG=24,SCALE=[['20',0],['10',4],['7',7],['5',10],['3',13],['2',15],['1',17
 const LV2={cv:null,W:0,H:0};
 function lvSize2(){const c=$('lvl2'),r=window.devicePixelRatio||1;LV2.W=c.clientWidth;LV2.H=c.clientHeight;if(!LV2.W)return;c.width=Math.round(LV2.W*r);c.height=Math.round(LV2.H*r);LV2.cv=c.getContext('2d');LV2.cv.setTransform(r,0,0,r,0,0)}
 try{new ResizeObserver(lvSize2).observe($('lvl2'))}catch(e){}
+/* C 버전 손그림: 종이 입자, 느낌선, 커버 테두리 잉크 링 */
+if(TOON){const g=(()=>{const s=180,c=mk(s,s),x=c.getContext('2d'),d=x.createImageData(s,s);for(let i=0;i<d.data.length;i+=4){const v=R();if(v<.08){d.data[i]=d.data[i+1]=d.data[i+2]=0;d.data[i+3]=40+R()*50}else if(v>.95){d.data[i]=d.data[i+1]=d.data[i+2]=255;d.data[i+3]=14+R()*20}}x.putImageData(d,0,0);return c.toDataURL()})();
+  rootSt.setProperty('--tx-ink-grain',`url(${g})`);
+  const sv=b=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'>${b}</svg>`)}")`;
+  rootSt.setProperty('--sketch-a',sv(`<g stroke='%23ffffff' stroke-linecap='round' fill='none' opacity='.22'><path d='M10 40 L34 8' stroke-width='2.2'/><path d='M20 48 L42 18' stroke-width='1.2'/><path d='M30 54 L46 32' stroke-width='.8'/></g>`.replace(/%23/g,'#')));
+  rootSt.setProperty('--sketch-b',sv(`<g stroke='#ffffff' stroke-linecap='round' fill='none' opacity='.2'><path d='M6 54 C22 30 36 16 56 6' stroke-width='2'/><path d='M18 56 C30 40 42 30 56 22' stroke-width='1'/></g>`));
+  rootSt.setProperty('--sketch-c',sv(`<g stroke='#000' stroke-linecap='round' opacity='.55'><path d='M4 50 L18 36 M12 54 L30 36 M24 56 L36 44' stroke-width='1.6'/></g>`));
+  const win=document.querySelector('#coverView .cv-win');
+  const mkInk=cls=>{const d=document.createElement('div');d.className='ink '+cls;win.appendChild(d);return d};
+  const lw=mkInk('lw'),vm=mkInk('vm');
+  const place=()=>{[[lw,'.lidwin'],[vm,'.vmeter']].forEach(([d,sel])=>{const e=win.querySelector(sel);if(!e)return;d.style.left=e.offsetLeft+'px';d.style.top=e.offsetTop+'px';d.style.width=e.offsetWidth+'px';d.style.height=e.offsetHeight+'px'})};
+  place();try{new ResizeObserver(place).observe(win)}catch(e){}addEventListener('resize',()=>setTimeout(place,60))}
+
 /* 레벨미터 색: 들어 있는 테이프 라벨 색을 따라 부드럽게 바뀐다 */
 function hsl2rgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0)*255,f(8)*255,f(4)*255]}
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);
